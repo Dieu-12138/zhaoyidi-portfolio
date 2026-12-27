@@ -45,6 +45,10 @@ for (const width of widths) {
     assert.equal(state.canonical, `${siteUrl}${route}`, `${route} canonical`);
     if (width === 1440) {
       assert.deepEqual((await page.locator('.main-nav .nav-link').allTextContents()).map((text) => text.trim()), ['首页', '关于我', '实习经历', '个人AI方向作品', '个人账号运营成果', '简历']);
+      if (route === '/') {
+        assert.equal(await page.locator('.home-hero .hero-actions').count(), 0, '首页首屏两个按钮应已移除');
+        assert.equal(await page.locator('.home-hero a.btn').count(), 0, '首页首屏不应再有按钮式链接');
+      }
     }
     checks += 1;
   }

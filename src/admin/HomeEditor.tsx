@@ -38,18 +38,6 @@ export default function HomeEditor({ store, update }: Props) {
           <Field label="眉题">
             <TextInput value={home.heroEyebrow} onChange={(event) => update((draft) => { draft.site.home.heroEyebrow = event.target.value; })} />
           </Field>
-          <Field label="主按钮文字">
-            <TextInput value={home.primaryLabel} onChange={(event) => update((draft) => { draft.site.home.primaryLabel = event.target.value; })} />
-          </Field>
-          <Field label="主按钮链接">
-            <TextInput value={home.primaryHref} onChange={(event) => update((draft) => { draft.site.home.primaryHref = event.target.value; })} />
-          </Field>
-          <Field label="次按钮文字">
-            <TextInput value={home.secondaryLabel} onChange={(event) => update((draft) => { draft.site.home.secondaryLabel = event.target.value; })} />
-          </Field>
-          <Field label="次按钮链接">
-            <TextInput value={home.secondaryHref} onChange={(event) => update((draft) => { draft.site.home.secondaryHref = event.target.value; })} />
-          </Field>
           <Field label="首页主标题" full>
             <TextArea rows={2} value={home.heroTitle} onChange={(event) => update((draft) => { draft.site.home.heroTitle = event.target.value; })} />
           </Field>
