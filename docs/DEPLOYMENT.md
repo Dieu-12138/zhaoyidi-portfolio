@@ -26,10 +26,10 @@
 1. 登录/注册你的 Render 账号（这一步需要你的账号，无法由本地脚本代做）。
 2. 把这个项目目录放进一个私有或公开 Git 仓库（**不要提交** `.env`、`data/`、`docs/LOCAL_ADMIN_CREDENTIALS.md`；`.gitignore` 已覆盖）。也可以把项目打包上传到支持 Git 的仓库。
 3. Render 控制台 → **New** → **Blueprint** → 选择该仓库；Render 会读取 `render.yaml`。
-4. 按页面提示填写 `SITE_URL`。可先留空，首次部署完成后 Render 会给出 `https://<service>.onrender.com`；再到 **Environment** 把 `SITE_URL` 填为这个 HTTPS 地址并保存（服务会自动重新部署）。
+4. 确认页面显示的 `plan: starter`、1GB 磁盘、环境变量等配置，点击 **Apply / Deploy**。首次构建是 Docker 构建 + 自动初始化持久卷，通常需要几分钟；可在 **Logs** 查看进度。首次部署完成后 Render 会给出 `https://<service>.onrender.com`。
 5. 部署完成打开根地址，确认页面正常；打开 `/admin`，用户名 `admin`，密码在 Render 服务 **Environment** 页的 `ADMIN_PASSWORD`（由 `generateValue` 自动生成）。登录后在「设置与说明」里改成自己的强密码。
 6. 在 Render 的 Environment 里查看 `ADMIN_PASSWORD` 和 `SESSION_SECRET` 并妥善保存；不要把截图发到公开渠道。改动 `SESSION_SECRET` 或密码后旧登录会话失效。
-7. 在后台把 `SITE_URL` 对应的公网地址填好后，检查 `/robots.txt` 的 `Sitemap:`、页面 `<link rel="canonical">` 是否为新域名。
+7. 应用会在未设置 `SITE_URL` 时自动使用请求来源生成 canonical、Open Graph 与 sitemap，所以 Blueprint 默认不要求填域名。若你绑定了自定义域名并希望固定 canonical，可在 Render **Environment** 手动添加 `SITE_URL=https://你的域名` 并保存；然后检查 `/robots.txt` 的 `Sitemap:` 与页面 `<link rel="canonical">`。
 
 ### Render 环境变量
 
@@ -44,7 +44,7 @@
 | `ADMIN_USERNAME` | `admin` |
 | `ADMIN_PASSWORD` | Render `generateValue: true`（在控制台查看） |
 | `SESSION_SECRET` | Render `generateValue: true` |
-| `SITE_URL` | 部署后填实际 HTTPS 域名（先空可用请求来源） |
+| `SITE_URL` | Blueprint 默认不设置；自动使用请求来源。绑定自定义域名后可选添加固定值 |
 | `MAX_IMAGE_MB` / `MAX_VIDEO_MB` / `MAX_PDF_MB` | `20` / `100` / `10` |
 
 ### 持久卷与备份

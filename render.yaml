@@ -25,9 +25,6 @@ services:
         generateValue: true
       - key: SESSION_SECRET
         generateValue: true
-      # 部署完成后把 Render 分配的 https://…onrender.com 地址（或自定义域名）填到这里。
-      - key: SITE_URL
-        sync: false
       - key: MAX_IMAGE_MB
         value: 20
       - key: MAX_VIDEO_MB
