@@ -1,14 +1,15 @@
 # 部署说明
 
-## 1. 当前的实际状态
+## 1. 当前选择与状态
 
 | 方式 | 状态 | 地址 / 说明 |
 |---|---|---|
-| 本机正式服务 | 已启动 | `http://127.0.0.1:4321/` |
-| 临时公网预览 | 本次会话中已启动并通过真实浏览器验证 | <https://zfygq6-ip-39-144-103-121.tunnelmole.net/> |
-| 永久公网托管 | **尚未创建**：当前环境没有 Render / Cloudflare / Vercel / Railway / GitHub 账号或 API Token | 用下文的 Render Blueprint 或 Docker 部署 |
+| 本机后台/动态站 | 已启动 | `http://127.0.0.1:4321/`；后台仅本机可用 |
+| **GitHub Pages 静态公开站（当前选择）** | 静态产物与 Actions 工作流已生成；待你在 GitHub 推送并启用 Pages | <https://dieu-12138.github.io/zhaoyidi-portfolio/>；步骤见 [GitHub Pages 使用说明](GITHUB_PAGES.md) |
+| Render（在线后台备选） | 未创建；用户已改选免费静态路线 | 下文保留，仅在需要完整在线后台时使用，需国际信用卡 |
+| 国内云服务器（在线后台备选） | 未购买 | 见 [国内云服务器部署说明](DOMESTIC_VPS.md) |
 
-临时公网预览由 Tunnelmole 免费隧道把本机 `4322` 端口反向代理到公网，普通浏览器无需警告页/密码即可打开；已验证首页、方向页、项目页、简历下载。它依赖本次会话中的隧道进程和本机持续在线，**不是永久托管，进程停止或链接失效后需要重新建立**。不要把临时链接印在正式简历/名片上；正式投递请用 Render 分配的 `https://….onrender.com` 或自己的域名。若当前链接打不开，以本机 `/admin` 或 Render 部署为准。
+现在不需要再购买 Render 或云服务器：公开站是 GitHub Pages 纯静态，后台只在本机，编辑后通过 `npm run pages:publish` 导出并 push 更新。旧的临时 Tunnelmole 链接只是本次会话的预览，不再作为正式方案。
 
 ## 2. 推荐的永久托管：Render Web Service + 持久磁盘
 

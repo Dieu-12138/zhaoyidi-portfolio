@@ -98,7 +98,9 @@ const initialFilter = categories.some((c) => c.id === requested) ? requested : '
     if (grid) {
       buttons.forEach((button) => button.addEventListener('click', () => applyFilter(button.dataset.filter || 'all')));
       document.querySelector('[data-filter-reset]')?.addEventListener('click', () => applyFilter('all'));
-      const initial = grid.dataset.initialFilter || 'all';
+      // 静态导出版本没有服务端查询参数；始终从当前 URL 读取筛选器，刷新后仍保留。
+      const requested = new URLSearchParams(window.location.search).get('field') || grid.dataset.initialFilter || 'all';
+      const initial = buttons.some((button) => button.dataset.filter === requested) ? requested : 'all';
       if (initial !== 'all') applyFilter(initial, false);
     }
   </script>

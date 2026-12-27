@@ -1,0 +1,128 @@
+/**
+ * GitHub Pages 静态导出的只读浏览器验收。
+ * 先执行：
+ *   npm run pages:preview
+ * 然后另开终端：
+ *   npm run qa:pages
+ */
+import 'dotenv/config';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+
+const preview = (process.env.QA_PAGES_URL || 'http://127.0.0.1:4173/zhaoyidi-portfolio').replace(/\/+$/, '');
+const siteUrl = (process.env.PAGES_SITE_URL || 'https://dieu-12138.github.io/zhaoyidi-portfolio').replace(/\/+$/, '');
+const basePath = new URL(preview).pathname.replace(/\/+$/, '');
+const browser = await chromium.launch({ executablePath: process.env.EDGE_PATH || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+const page = await context.newPage();
+const errors = [];
+const failedRequests = [];
+page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+page.on('console', (message) => { if (message.type() === 'error') errors.push(`console: ${message.text()}`); });
+page.on('requestfailed', (request) => failedRequests.push(`${request.url()} ${request.failure()?.errorText || ''}`));
+
+const routeList = ['/', '/ai/', '/work/', '/work/dsh-boss-autopilot/', '/work/mingxue-acupoint-ar/', '/work/fitetf-data-pipeline/', '/work/hello-kitty-wordbook/', '/work/desktop-edge-glow/', '/experience/', '/about/', '/resume/'];
+const widths = [360, 390, 768, 1024, 1440];
+let checks = 0;
+for (const width of widths) {
+  await page.setViewportSize({ width, height: width < 700 ? 844 : 1000 });
+  for (const route of routeList) {
+    const response = await page.goto(preview + route, { waitUntil: 'networkidle' });
+    assert.equal(response?.status(), 200, `${route} @${width} status`);
+    const state = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      h1: document.querySelectorAll('h1').length,
+      badImages: [...document.images].filter((img) => !img.hasAttribute('alt') || (img.getAttribute('src') && img.complete && img.naturalWidth === 0)).length,
+      phoneLeak: /(?<!\d)1[3-9]\d[ -]?\d{4}[ -]?\d{4}(?!\d)/.test(document.body.innerText),
+      canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+      previewRibbon: Boolean(document.querySelector('.preview-ribbon')),
+    }));
+    assert.equal(state.overflow, false, `${route} @${width} overflow`);
+    assert.equal(state.h1, 1, `${route} @${width} h1 count`);
+    assert.equal(state.badImages, 0, `${route} @${width} broken images`);
+    assert.equal(state.phoneLeak, false, `${route} @${width} phone leak`);
+    assert.equal(state.previewRibbon, false, `${route} @${width} admin ribbon leaked`);
+    assert.equal(state.canonical, `${siteUrl}${route}`, `${route} canonical`);
+    checks += 1;
+  }
+}
+console.log(`✓ 静态站在 ${widths.length} 个宽度下检查 ${checks} 次：页面 200、无横向溢出、单 h1、全部真实图片已加载、canonical 正确`);
+assert.deepEqual(failedRequests, [], `有资源请求失败：${failedRequests.join('; ')}`);
+console.log('✓ 所有页面资源请求成功（CSS、字体、氛围图等）');
+
+// 移动菜单
+await page.setViewportSize({ width: 390, height: 844 });
+await page.goto(preview + '/', { waitUntil: 'networkidle' });
+await page.locator('.menu-toggle').click();
+assert.equal(await page.locator('#mobile-menu').evaluate((el) => el.hasAttribute('open')), true);
+await page.keyboard.press('Escape');
+await page.waitForFunction(() => !document.querySelector('#mobile-menu')?.hasAttribute('open'));
+assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('menu-toggle')), true);
+console.log('✓ 静态站移动菜单、Esc 关闭、焦点恢复');
+
+// 筛选 + URL 状态 + 刷新
+await page.setViewportSize({ width: 1440, height: 1000 });
+await page.goto(preview + '/work/', { waitUntil: 'networkidle' });
+await page.locator('[data-filter="data"]').click();
+await page.waitForFunction(() => (document.getElementById('visible-count')?.textContent || '') === '1');
+assert.ok(page.url().includes('field=data'));
+assert.equal(await page.locator('.work-item:visible').count(), 1);
+await page.reload({ waitUntil: 'networkidle' });
+assert.equal(await page.locator('.work-item:visible').count(), 1);
+await page.locator('[data-filter="all"]').click();
+assert.equal(await page.locator('.work-item:visible').count(), 5);
+console.log('✓ 静态站作品筛选、?field=data 状态、刷新保留');
+
+// 项目目录
+await page.goto(preview + '/work/mingxue-acupoint-ar/', { waitUntil: 'networkidle' });
+await page.locator('.project-toc a[href="#background"]').click();
+await page.waitForTimeout(700);
+assert.ok(await page.locator('.project-toc a[href="#background"]').evaluate((el) => el.classList.contains('is-active')));
+console.log('✓ 静态站项目目录跳转与滚动高亮');
+
+// 所有站内链接/资源 + 三份 PDF
+const visited = new Set();
+for (const route of routeList) {
+  await page.goto(preview + route, { waitUntil: 'domcontentloaded' });
+  const hrefs = await page.locator('a[href]').evaluateAll((anchors) => anchors.map((a) => a.getAttribute('href') || ''));
+  for (const href of hrefs) {
+    if (href.startsWith('#') || href.startsWith('mailto:') || !href.startsWith(basePath + '/')) continue;
+    const target = new URL(href, preview + '/').pathname;
+    visited.add(target);
+  }
+}
+for (const target of visited) {
+  const response = await page.request.get('http://127.0.0.1:4173' + target);
+  assert.equal(response.status(), 200, `static link ${target}`);
+}
+console.log(`✓ 静态站 ${visited.size} 个站内链接全部 200`);
+
+const resumePageResponse = await page.request.get(preview + '/resume/');
+const resumeHtml = await resumePageResponse.text();
+const pdfHrefs = [...new Set([...resumeHtml.matchAll(/href="([^"]*resumes\/resume-[^"]+\.pdf)"/g)].map((match) => match[1]))];
+assert.deepEqual(pdfHrefs.map((href) => href.split('/').pop()).sort(), ['resume-ai.pdf', 'resume-media.pdf', 'resume-teaching.pdf']);
+for (const href of pdfHrefs) {
+  const response = await page.request.get('http://127.0.0.1:4173' + href);
+  assert.equal(response.status(), 200);
+  assert.equal((await response.body()).subarray(0, 5).toString(), '%PDF-');
+}
+console.log('✓ 三份静态 PDF 下载地址互不混淆，均可返回有效 PDF');
+
+// sitemap / robots / 404 / 无后台
+const robots = await (await page.request.get(preview + '/robots.txt')).text();
+assert.ok(robots.includes(`Sitemap: ${siteUrl}/sitemap.xml`));
+const sitemap = await (await page.request.get(preview + '/sitemap.xml')).text();
+const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+assert.ok(locs.length >= 11);
+assert.ok(locs.every((url) => url.startsWith(siteUrl + '/')));
+assert.ok(locs.every((url) => !url.includes('/admin') && !url.includes('/api')));
+const missing = await page.request.get(preview + '/definitely-not-a-page/');
+assert.equal(missing.status(), 404);
+assert.ok((await missing.text()).includes('页面未找到') || (await missing.text()).includes('404'));
+const adminProbe = await page.request.get(preview + '/admin');
+assert.equal(adminProbe.status(), 404, '静态站不应包含后台');
+console.log('✓ robots/sitemap 指向 GitHub Pages 完整地址；无 admin/API；未知页 404');
+
+assert.deepEqual(errors, [], `浏览器错误：${errors.join('; ')}`);
+console.log('PAGES STATIC QA PASSED');
+await browser.close();

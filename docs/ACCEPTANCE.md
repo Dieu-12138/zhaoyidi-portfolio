@@ -32,6 +32,7 @@
 | 简历缺失空状态 | 通过 | 移除 AI 简历并发布：`/resume/` 显示「待上传」、下载按钮为 2 个；头部按钮改 `/resume/#ai` 且无无效 download（测试后已恢复） |
 | 公开临时预览 | 通过 | Tunnelmole：普通 Edge 无警告页打开首页，canonical 正确，无资源失败；浏览器 fetch 简历下载返回 232,872 字节 PDF；`web_fetch` 外部抓取首页成功 |
 | 内容归零 | 通过 | 端到端测试后从验收前备份恢复：5 个项目、3 份简历、3 个 PDF 媒体；`media/images`、`media/videos` 为空，无测试图/测试视频进入公开内容 |
+| GitHub Pages 静态导出（本机子路径仿真） | 通过 | 11 个公开路由 × 5 档宽度共 55 次：200、无溢出、单 h1、canonical 指向 GitHub Pages、图片已加载；移动菜单；筛选刷新保留；目录高亮；14 个站内链接 200；三份 PDF 正确；无 admin/API；见 [pages-qa.log](qa/pages-qa.log) |
 
 > E2E 日志末尾的 422、409 是**故意测试失败上传和删除被引用素材**产生的预期响应；不是未处理错误。测试脚本随后恢复数据、重启服务。
 
@@ -62,6 +63,15 @@
 
 完整日志：[e2e-admin.log](qa/e2e-admin.log)。测试用素材仅在 `.tools/qa-fixtures`（项目外）与测试会话中存在，不在最终 `data/` 中；公开站当前 `media/images` 与 `media/videos` 均为空，无测试图/测试视频。
 
+## 2.1 GitHub Pages 静态版验收
+
+- 导出命令：`npm run pages:export`；自检结果：11 个公开页面 + 404、3 份 PDF、221 个样式/字体/图片资源，输出到 `dist-pages/`，未包含 `admin/`、`api/`、草稿或本地地址。
+- 静态预览地址：`http://127.0.0.1:4173/zhaoyidi-portfolio/`（`npm run pages:preview`），模拟 GitHub Pages 项目子路径。
+- 真实 Edge 检查：55 次页面检查全部通过；所有实际图片加载成功；所有 CSS/字体/氛围图请求成功；移动菜单 Esc 与焦点；筛选 `?field=data` 刷新保留；项目目录高亮；14 个站内链接全部 200；三份静态 PDF 各自正确并返回 `%PDF-`；robots/sitemap 指向 `https://dieu-12138.github.io/zhaoyidi-portfolio/`；不存在 `/admin`（404）。
+- `canonical` 已修复为保留 `SITE_URL` 的子路径；`srcset`、图组/灯箱 `href`、视频 `data-src`/`data-poster` 和媒体库文件复制均在导出脚本中处理。
+- 当前静态验收基于初始无项目媒体状态；媒体导出逻辑已实现，但新增图片/视频后仍建议先 `npm run pages:export && npm run pages:preview` 检查，再 `pages:publish`。
+- **尚未发生**：GitHub 远端 Actions 实际构建/部署；需要你执行 `git push` 并在仓库 Settings → Pages 选择 GitHub Actions。本机无法用你的 GitHub 登录状态代为点击。
+
 ## 3. 空状态 / 隐藏 / 存储 / 环境变量
 
 - **空状态**：无封面不渲染破图；无图组/视频不渲染对应模块和目录项；无简历显示「待上传」且不生成失效下载；无指标引用时不会手写结果数字。
@@ -75,12 +85,12 @@
 ## 4. 本次未做 / 需你后续完成
 
 - [ ] 上传真实项目封面、图组、视频（当前有意空；没有伪造素材）。
-- [ ] 若需要长期稳定的公网地址：按 [部署说明](DEPLOYMENT.md) 在自己的 Render 账号创建服务并持久盘；当前公网地址是本次会话的临时 Tunnelmole 隧道，会随会话/进程结束而失效。
-- [ ] 正式投递前改掉本地初始管理员密码、确认正式域名下 `SITE_URL`。
+- [ ] 推送并启用 GitHub Pages：按 [GitHub Pages 使用说明](GITHUB_PAGES.md) 操作；本机静态子路径验收已通过，远端 Actions 结果以你的 GitHub Actions 页面为准。
+- [ ] 正式投递前改掉本地初始管理员密码。
 - [ ] 手机 Safari/Firefox 真机、屏幕阅读器、高对比度模式人工抽检（本次只做了 Edge + 多视口仿真）。
 - [ ] 若上传视频需要兼容所有浏览器：上传前自行转 H.264/AAC MP4；服务端不转码。
-- [ ] 如需“纯静态公开站”，另做发布时静态导出与独立存储改造；当前为 SSR 发布快照架构（见 README）。
-- [ ] Docker 容器构建未在本机实跑（环境无 Docker 命令）；`Dockerfile`、`docker-compose.yml`、`render.yaml` 为交付配置，首次在 Render/VPS 上构建时请查看构建日志。Render 永久部署尚需你的账号授权。
+- [x] 已实现“纯静态公开站 + 本机后台”的 GitHub Pages 导出方案；每次内容更新由本机 `npm run pages:publish` 完成导出与 push。
+- [ ] Docker / Render / VPS 为保留的在线后台备选，未实际部署；`Dockerfile`、`compose`、`render.yaml` 未在本机实跑容器构建。当前选择 GitHub Pages，不需要完成这些步骤。
 
 ## 5. 附：HTML 不公开手机号检查
 

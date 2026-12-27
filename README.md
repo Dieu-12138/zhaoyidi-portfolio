@@ -2,7 +2,7 @@
 
 面向校招/实习投递的个人作品档案：AI 方向作品已完整上线，新媒体运营与初高中数学教育方向先提供入口卡、简历与教学经历，完整作品首页留待下一阶段补充。
 
-- 技术栈：Astro 5（Node SSR）+ React 管理后台 island + TypeScript + sharp
+- 技术栈：Astro 5（Node SSR）+ React 管理后台 island + TypeScript + sharp；公开站可导出为 GitHub Pages 纯静态
 - 公开页面：`/`、`/ai/`、`/work/`（5 个 AI 项目详情）、`/experience/`、`/about/`、`/resume/`
 - 管理后台：`/admin`（需登录）；发布采用「草稿 → 预览 → 发布快照」隔离
 - 公开联系方式只显示邮箱 `yd_zhao0916@163.com`；手机号和微信不进入页面、初始数据或公开简历
@@ -13,9 +13,11 @@
 |---|---|
 | 本地正式入口 | <http://127.0.0.1:4321/> |
 | 本地后台 | <http://127.0.0.1:4321/admin> |
-| 本次会话的临时公网预览 | <https://zfygq6-ip-39-144-103-121.tunnelmole.net/> |
+| GitHub Pages 公开站（首次推送并在仓库启用 Pages 后） | <https://dieu-12138.github.io/zhaoyidi-portfolio/> |
 
-> 临时公网预览由本次会话里的 Tunnelmole 隧道维持，能让别人现在打开；它不是永久托管，隧道进程或本次会话结束后会失效。永久地址请按 [部署说明](docs/DEPLOYMENT.md) 使用 Render Blueprint（需要你的 Render 账号）。本地初始密码在 `.env` 或 [本地管理员凭据](docs/LOCAL_ADMIN_CREDENTIALS.md)（仅本机，已 Git 忽略）。
+> **已选方案：GitHub Pages 静态公开站 + 本机后台。** 公开站免费、稳定、别人可直接打开；`/admin` 只在本机 127.0.0.1 运行，GitHub Pages 上不存在后台/API/草稿数据。以后修改内容：本机后台发布 → `npm run pages:publish` 一条命令导出并 push，具体见 [GitHub Pages 使用说明](docs/GITHUB_PAGES.md)。本地初始密码在 `.env` 或 [本地管理员凭据](docs/LOCAL_ADMIN_CREDENTIALS.md)（仅本机，已 Git 忽略）。
+
+GitHub Pages 需要你完成两个一次性动作：把本机提交 `git push` 到 GitHub，然后在仓库 **Settings → Pages → Source** 选择 **GitHub Actions**。仓库已包含初始静态产物、导出脚本和自动部署工作流。
 
 ![首页桌面端](docs/screenshots/home-desktop.png)
 
@@ -63,6 +65,10 @@ npm run start
 | `npm test` | 数据校验、数字口径、富文本清洗等 8 项单元测试 |
 | `npm run smoke` | 对运行中站点做只读 HTTP 冒烟 |
 | `npm run qa:public` | 真实 Edge 的只读公开站验收（需安装 Edge，并先启动站点） |
+| `npm run pages:export` | 把已发布内容导出为 GitHub Pages 静态站到 `dist-pages/` |
+| `npm run pages:preview` | 在 <http://127.0.0.1:4173/zhaoyidi-portfolio/> 预览静态导出 |
+| `npm run qa:pages` | 真实 Edge 验收静态导出版本（子路径、资源、筛选、PDF、canonical） |
+| `npm run pages:publish` | 导出 → 只提交 `dist-pages/` → push，GitHub Actions 自动部署 |
 | `npm run set-password` | 交互式修改后台密码；`npm run reset-password` 可重置 |
 | `npm run docs:metrics` | 从草稿数据重新生成 `docs/METRIC_MAP.md` |
 
@@ -72,7 +78,7 @@ npm run start
 
 | 变量 | 默认 / 示例 | 说明 |
 |---|---|---|
-| `SITE_URL` | `http://localhost:4321` | canonical、sitemap、Open Graph 的公开地址；上线必须改成正式 HTTPS 域名 |
+| `SITE_URL` | `http://localhost:4321` | 本机动态站 canonical、sitemap 的地址；GitHub Pages 导出使用 `PAGES_SITE_URL` |
 | `DATA_DIR` | `./data` | 草稿、发布快照、媒体、原始上传、任务、管理员哈希的根目录；Docker/Render 用 `/data` |
 | `HOST` | `127.0.0.1` | 本地监听地址；容器内为 `0.0.0.0` |
 | `PORT` | `4321` | 服务端口 |
@@ -103,14 +109,15 @@ data/
 - 视频不会在详情页初始加载，点击封面后才挂载 `<video>`；`.mp4/.webm` 是否有浏览器可用编码取决于上传文件本身。
 - 备份只需完整复制 `data/` 目录；恢复前先停服务。不要把 `data/`、`.env` 提交到 Git 或发送给访客。
 
-## 工程取舍：SSR 发布快照，而非纯静态导出
+## 双模式：本机 SSR 后台 + GitHub Pages 静态公开站
 
-原始方案倾向“发布后重建静态站”。实际实现选择了 **Astro Node 服务端渲染 + 发布快照**：
+本机保留 **Astro Node 服务端渲染 + 发布快照**，所以编辑、上传、预览、发布仍是完整在线的本机后台；公开站再由 `scripts/export-pages.mjs` 导出：
 
 - 公开页每次按 `data/published/current.json` 渲染；未发布草稿零影响；
 - 预览和后台可直接读取草稿，上传、替换、排序、发布都在同一个部署内闭环；
-- 只需要一个 Node 服务 + 一个持久卷，避免把后台、R2/S3、数据库和构建触发器拆成多套；
-- 代价是公开页是动态响应，不能直接丢到“纯静态托管”；正式部署请用附带 Dockerfile 的 Render/Render Disk 或同构 Node 主机（见 [部署说明](docs/DEPLOYMENT.md)）。
+- `npm run pages:export` 只读取本机已发布快照，导出到 `dist-pages/`：公开 HTML、CSS、字体、图片、视频、三份 PDF、sitemap/robots/404，并把根路径改写到 `/zhaoyidi-portfolio/` 子路径；
+- GitHub Pages 只部署 `dist-pages/`，不包含后台、草稿、API 或隐私文件；**代价是公网更新需要你本机 push 一次**；
+- 仍保留 Render/Docker/VPS 作为需要完整在线后台时的备选（见 [部署说明](docs/DEPLOYMENT.md)）；当前已选不花钱的 GitHub Pages 路线（见 [GitHub Pages 使用说明](docs/GITHUB_PAGES.md)）。
 
 ## 目录概览
 
@@ -122,9 +129,11 @@ src/lib/               store、auth、validate、sanitize、media、usage、jobs
 src/middleware.ts      管理员会话、写接口同源校验、后台 noindex
 src/styles/            公共视觉样式
 public/atmosphere/     用户提供的首页氛围素材（非项目封面）
-scripts/               种子、改密码、指标映射生成
+scripts/               种子、改密码、指标映射、GitHub Pages 导出/预览/发布
+.github/workflows/     GitHub Actions → GitHub Pages 自动部署
+dist-pages/            已生成的 GitHub Pages 静态产物（Git 跟踪，勿手改）
 seed-assets/resumes/   三份已脱敏公开版 PDF 的初始素材
-tests/                 basic.test / smoke / public-qa（可重复执行的只读验收）
+tests/                 basic.test / smoke / public-qa / pages-qa（只读验收）
 docs/                  后台说明、验收清单、数字映射、部署说明
 ```
 
@@ -134,6 +143,7 @@ docs/                  后台说明、验收清单、数字映射、部署说明
 - [验收清单与已通过结果](docs/ACCEPTANCE.md)
 - [展示数字 ← 数据源字段映射](docs/METRIC_MAP.md)
 - [部署说明（Docker / Render / 临时预览）](docs/DEPLOYMENT.md)
+- [GitHub Pages 静态版使用说明（当前方案）](docs/GITHUB_PAGES.md)
 - [不用国际信用卡的替代路线：国内云服务器 + Docker + Caddy](docs/DOMESTIC_VPS.md)
 - [本地管理员凭据（仅本机）](docs/LOCAL_ADMIN_CREDENTIALS.md)
 
@@ -145,4 +155,5 @@ docs/                  后台说明、验收清单、数字映射、部署说明
 - 未做 IE 兼容、未做真实手机 Safari/Firefox 真机测试；已在 Edge 桌面与 390/360 等移动视口完成布局和交互验收。
 - 不存在正文编辑器中的任意 HTML/JS：富文本经白名单清洗；链接受协议白名单限制。
 - 没有自动云备份、定时发布、版本 diff、多人同时编辑锁；后台单管理员使用。
+- GitHub Pages 静态站的每次内容更新需要本机后台点击发布后运行 `npm run pages:publish`；GitHub Pages 本身不运行后台。大量视频会让 Git 仓库持续变大，受 GitHub 单文件 100MB、Pages 推荐总体积 1GB 的限制。
 - 本机没有 Docker，`Dockerfile` / `docker-compose.yml` / `render.yaml` 已编写但本次未实跑容器构建；Render 永久部署尚未创建（缺账号授权），已实际验证的是本机服务、构建产物和临时公网隧道。

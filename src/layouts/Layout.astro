@@ -36,8 +36,11 @@ const {
 const preview = Astro.url.searchParams.get('preview') === '1' && Boolean(Astro.locals.admin);
 const siteUrl = (process.env.SITE_URL || Astro.url.origin).replace(/\/+$/, '');
 const cleanPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
-const canonicalUrl = new URL(cleanPath, `${siteUrl}/`).toString();
-const ogImageUrl = ogImage ? new URL(ogImage, `${siteUrl}/`).toString() : undefined;
+// 允许 SITE_URL 带子路径（例如 GitHub Pages 的 /zhaoyidi-portfolio）。
+// 去掉开头的斜杠后再相对解析，否则 new URL('/ai/', 带路径的 base) 会丢掉子路径。
+const siteBase = new URL(`${siteUrl}/`);
+const canonicalUrl = new URL(cleanPath.replace(/^\/+/, ''), siteBase).toString();
+const ogImageUrl = ogImage ? new URL(ogImage.replace(/^\/+/, ''), siteBase).toString() : undefined;
 const direction = getDirection(store, currentDirection) || getDirection(store, 'ai');
 const resume = store.resumes.find((r) => r.id === direction?.resumeId);
 const resumeMedia = getResumeMedia(store, resume);

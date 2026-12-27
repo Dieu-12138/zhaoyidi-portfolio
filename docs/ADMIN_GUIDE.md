@@ -2,6 +2,8 @@
 
 适用版本：2026-12-27 的 Astro 5 + React 管理后台。后台是单管理员模式，默认只有你一个人编辑。
 
+> 当前公开方案是 **GitHub Pages 静态版**：本说明里的后台只在本机 `127.0.0.1:4321`。在本机点“发布站点”后，还要运行 `npm run pages:publish` 才会更新 GitHub Pages；完整步骤见 [GitHub Pages 使用说明](GITHUB_PAGES.md)。
+
 ## 1. 进入后台
 
 1. 打开 `/admin`。未登录时会跳到 `/admin/login`。

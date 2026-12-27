@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /*?preview=1
+
+Sitemap: https://dieu-12138.github.io/zhaoyidi-portfolio/sitemap.xml
