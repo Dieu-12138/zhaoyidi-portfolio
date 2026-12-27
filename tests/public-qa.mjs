@@ -15,7 +15,7 @@ const errors = [];
 page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
 page.on('console', (message) => { if (message.type() === 'error') errors.push(`console: ${message.text()}`); });
 
-const routes = ['/', '/ai/', '/work/', '/work/dsh-boss-autopilot/', '/work/mingxue-acupoint-ar/', '/work/fitetf-data-pipeline/', '/work/hello-kitty-wordbook/', '/work/desktop-edge-glow/', '/account/', '/experience/', '/about/', '/resume/', '/admin/login'];
+const routes = ['/', '/ai/', '/work/', '/work/dsh-boss-autopilot/', '/work/mingxue-acupoint-ar/', '/work/fitetf-data-pipeline/', '/work/hello-kitty-wordbook/', '/work/desktop-edge-glow/', '/account/', '/experience/', '/experience/product/', '/about/', '/resume/', '/admin/login'];
 const widths = [360, 390, 768, 1024, 1440];
 let checks = 0;
 for (const width of widths) {

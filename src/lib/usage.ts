@@ -1,4 +1,5 @@
 import type { MediaUsage, Store } from './types';
+import { EXPERIENCE_PRODUCT_SLIDES } from './experience-product.ts';
 
 export function collectMediaUsage(store: Store): MediaUsage[] {
   const usage: MediaUsage[] = [];
@@ -34,8 +35,10 @@ export function collectMediaUsage(store: Store): MediaUsage[] {
   }
 
   add(store.profile.avatarMediaId || undefined, '个人头像 / 生活照', '/about/', 'profile.avatarMediaId');
-  (store.site.experienceShowcaseMediaIds || []).slice(0, 3).forEach((mediaId, index) => {
-    add(mediaId || undefined, `实习经历页展示图片 ${index + 1}`, '/experience/', `site.experienceShowcaseMediaIds.${index}`);
+  add(store.site.experienceHeroMediaId || undefined, '实习经历页首屏主图', '/experience/', 'site.experienceHeroMediaId');
+  (store.site.experienceProductMediaIds || []).slice(0, EXPERIENCE_PRODUCT_SLIDES.length).forEach((mediaId, index) => {
+    const slide = EXPERIENCE_PRODUCT_SLIDES[index];
+    add(mediaId || undefined, `实习产品详情图 ${slide.number} ${slide.title}`, '/experience/product/', `site.experienceProductMediaIds.${index}`);
   });
   for (const resume of store.resumes) add(resume.mediaId || undefined, `简历 PDF · ${resume.title}`, `/resume/#${resume.direction}`, `resumes.${resume.id}.mediaId`);
   return usage;

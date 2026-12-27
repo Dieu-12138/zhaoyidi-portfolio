@@ -90,8 +90,11 @@ export function validateStore(store: Store, mode: 'draft' | 'publish'): Validati
   for (const key of ['heroEyebrow', 'heroTitle', 'heroIntro', 'primaryLabel', 'primaryHref', 'secondaryLabel', 'secondaryHref', 'featuredTitle', 'directionsTitle'] as const) {
     if (!exists(store.site.home[key])) errors.push({ path: `site.home.${key}`, message: '首页文案不能为空' });
   }
-  for (const [index, mediaId] of (store.site.experienceShowcaseMediaIds || []).slice(0, 3).entries()) {
-    if (mediaId) validateMediaKind(store, mediaId, ['image'], `site.experienceShowcaseMediaIds.${index}`, errors);
+  if (store.site.experienceHeroMediaId) {
+    validateMediaKind(store, store.site.experienceHeroMediaId, ['image'], 'site.experienceHeroMediaId', errors);
+  }
+  for (const [index, mediaId] of (store.site.experienceProductMediaIds || []).slice(0, 4).entries()) {
+    if (mediaId) validateMediaKind(store, mediaId, ['image'], `site.experienceProductMediaIds.${index}`, errors);
   }
 
   for (const metric of store.metrics) {

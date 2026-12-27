@@ -242,8 +242,10 @@ export interface SiteConfig {
   name: string;
   title: string;
   emailPublic: string;
-  /** 实习经历页首屏的三张展示图片，位置顺序固定，可留空。 */
-  experienceShowcaseMediaIds?: (string | null)[];
+  /** 实习经历页首屏的一张主图，可留空。 */
+  experienceHeroMediaId?: string | null;
+  /** 产品图片详情页四张截图，按 01→04 固定顺序，可留空。 */
+  experienceProductMediaIds?: (string | null)[];
   home: {
     heroEyebrow: string;
     heroTitle: string;

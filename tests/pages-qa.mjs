@@ -21,7 +21,7 @@ page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
 page.on('console', (message) => { if (message.type() === 'error') errors.push(`console: ${message.text()}`); });
 page.on('requestfailed', (request) => failedRequests.push(`${request.url()} ${request.failure()?.errorText || ''}`));
 
-const routeList = ['/', '/ai/', '/work/', '/work/dsh-boss-autopilot/', '/work/mingxue-acupoint-ar/', '/work/fitetf-data-pipeline/', '/work/hello-kitty-wordbook/', '/work/desktop-edge-glow/', '/account/', '/experience/', '/about/', '/resume/'];
+const routeList = ['/', '/ai/', '/work/', '/work/dsh-boss-autopilot/', '/work/mingxue-acupoint-ar/', '/work/fitetf-data-pipeline/', '/work/hello-kitty-wordbook/', '/work/desktop-edge-glow/', '/account/', '/experience/', '/experience/product/', '/about/', '/resume/'];
 const widths = [360, 390, 768, 921, 1024, 1440];
 let checks = 0;
 for (const width of widths) {
@@ -127,6 +127,18 @@ assert.equal(await page.locator('.anchor-pills a').evaluateAll((links) => links.
 assert.equal(await page.locator('.anchor-pills a[href="/zhaoyidi-portfolio/resume/#teaching"]').count(), 0);
 assert.equal(await page.locator('main a[href="/zhaoyidi-portfolio/resume/#teaching"]').count(), 0, '经历页不应再有教学方向简历链接');
 assert.equal((await page.locator('main').innerText()).includes('教学方向简历'), false);
+assert.equal(await page.locator('.experience-hero-aside').count(), 1, '经历页首屏应有一张主图');
+assert.equal(await page.locator('.experience-hero-image img').count(), 1);
+const productLink = page.locator('.experience-hero-link');
+assert.equal((await productLink.innerText()).replace(/\s+/g, ' ').trim(), '查看该实习相关的产品图片 →');
+assert.equal(await productLink.getAttribute('href'), '/zhaoyidi-portfolio/experience/product/');
+await page.goto(preview + '/experience/product/', { waitUntil: 'networkidle' });
+assert.equal((await page.locator('h1').innerText()).trim(), 'Hello Kitty 易混词库');
+assert.equal(await page.locator('.product-slide').count(), 4);
+const slideCaptions = await page.locator('.product-slide-caption').evaluateAll((items) => items.map((item) => (item.textContent || '').replace(/\s+/g, '').trim()));
+assert.deepEqual(slideCaptions, ['01卡片翻转', '02删除单词', '03添加单词', '04搜索单词']);
+assert.equal(await page.locator('.product-slide img').count(), 4, '产品图片详情页应显示四张图片');
+assert.equal(await page.locator('.product-slide img').evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0)), true);
 await page.goto(preview + '/work/mingxue-acupoint-ar/', { waitUntil: 'networkidle' });
 
 // 项目目录

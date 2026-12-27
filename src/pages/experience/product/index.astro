@@ -1,0 +1,70 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import MediaImage from '../../../components/MediaImage.astro';
+import { getMediaById, readDraftStore, readPublishedStore } from '../../../lib/store';
+import { EXPERIENCE_PRODUCT_SLIDES } from '../../../lib/experience-product';
+
+const preview = Astro.url.searchParams.get('preview') === '1' && Boolean(Astro.locals.admin);
+const store = preview ? readDraftStore() : readPublishedStore();
+const slides = EXPERIENCE_PRODUCT_SLIDES.map((slide, index) => {
+  const mediaId = store.site.experienceProductMediaIds?.[index];
+  const candidate = mediaId ? getMediaById(store, mediaId) : undefined;
+  const media = candidate && candidate.status === 'ready' && candidate.kind === 'image' ? candidate : null;
+  return { ...slide, media };
+});
+---
+
+<Layout
+  store={store}
+  title="Hello Kitty 易混词库 · 产品图片｜赵一迪"
+  description="赵一迪实习相关的产品图片：Hello Kitty 易混词库的卡片翻转、删除单词、添加单词、搜索单词四张界面截图。"
+  canonicalPath="/experience/product/"
+  currentDirection="ai"
+  bodyClass="page-product-gallery"
+>
+  <section class="page-hero product-gallery-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span aria-hidden="true">/</span>
+        <a href="/experience/">实习经历</a><span aria-hidden="true">/</span>
+        <span>产品图片</span>
+      </nav>
+      <p class="eyebrow">Product Gallery</p>
+      <h1>Hello Kitty 易混词库</h1>
+      <p class="page-lede">四张产品截图，分别对应卡片翻转、删除单词、添加单词和搜索单词四个功能瞬间；按从左到右、从上到下的顺序排列。</p>
+    </div>
+  </section>
+
+  <section class="section-tight product-gallery-section" aria-label="产品图片四张展示">
+    <div class="container">
+      <div class="product-gallery-grid">
+        {slides.map((slide, index) => (
+          <figure class="product-slide">
+            <div class="product-slide-media">
+              {slide.media ? (
+                <MediaImage
+                  media={slide.media}
+                  alt={`${slide.number} ${slide.title} · Hello Kitty 易混词库产品截图`}
+                  sizes="(min-width: 921px) 560px, (min-width: 561px) 46vw, 92vw"
+                  loading={index < 2 ? 'eager' : 'lazy'}
+                />
+              ) : (
+                <div class="product-slide-placeholder">
+                  <span>{slide.number}</span>
+                  <p>{slide.title}截图待上传</p>
+                </div>
+              )}
+            </div>
+            <figcaption class="product-slide-caption">
+              <span class="product-slide-number">{slide.number}</span>
+              <h2>{slide.title}</h2>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="product-gallery-back">
+        <a class="text-link" href="/experience/">← 返回实习经历</a>
+      </div>
+    </div>
+  </section>
+</Layout>

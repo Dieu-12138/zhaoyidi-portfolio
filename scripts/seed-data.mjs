@@ -985,7 +985,8 @@ export function buildSeed() {
       name: '赵一迪',
       title: '赵一迪｜AI 应用开发、内容与教育作品档案',
       emailPublic: 'yd_zhao0916@163.com',
-      experienceShowcaseMediaIds: [null, null, null],
+      experienceHeroMediaId: null,
+      experienceProductMediaIds: [null, null, null, null],
       home: {
         heroEyebrow: '数据科学本科生 · 上海理工大学',
         heroTitle: '做能跑起来的工具，也做能被读懂的内容。',

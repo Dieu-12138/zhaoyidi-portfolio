@@ -7,7 +7,7 @@
 | 项目 | 结果 | 证据 / 说明 |
 |---|---|---|
 | 构建 | 通过 | `npm run build` 完成；`tsc --noEmit` 通过 |
-| 单元测试 | 10/10 通过 | `npm test`：种子发布校验、5 个 AI 项目、指标引用、账号运营指标引用、经历页首屏展示图媒体登记、核心数字口径、无手机号、富文本清洗、重复 slug、缺图组 alt/caption |
+| 单元测试 | 10/10 通过 | `npm test`：种子发布校验、5 个 AI 项目、指标引用、账号运营指标引用、经历页单主图与产品详情图媒体登记、核心数字口径、无手机号、富文本清洗、重复 slug、缺图组 alt/caption |
 | 只读 HTTP 冒烟 | 通过 | `npm run smoke`；见 `docs/qa/` 与附录 |
 | 公开页响应式 | 通过 | 12 个路由 × 5 个宽度（360/390/768/1024/1440）共 60 次：无横向溢出、单 h1、图片 alt 完整、无手机号 |
 | 移动菜单 | 通过 | 打开、Esc 关闭、焦点回到菜单按钮 |
@@ -32,7 +32,7 @@
 | 简历缺失空状态 | 通过 | 移除 AI 简历并发布：`/resume/` 显示「待上传」、下载按钮为 2 个；头部按钮改 `/resume/#ai` 且无无效 download（测试后已恢复） |
 | 公开临时预览 | 通过 | Tunnelmole：普通 Edge 无警告页打开首页，canonical 正确，无资源失败；浏览器 fetch 简历下载返回 232,872 字节 PDF；`web_fetch` 外部抓取首页成功 |
 | 内容归零 | 通过 | 端到端测试后从验收前备份恢复：5 个项目、3 份简历、3 个 PDF 媒体；`media/images`、`media/videos` 为空，无测试图/测试视频进入公开内容 |
-| GitHub Pages 静态导出（本机子路径仿真） | 通过 | 12 个公开路由 × 6 档宽度共 72 次：200、无溢出、单 h1、canonical 指向 GitHub Pages、图片已加载；移动菜单；筛选刷新保留；目录高亮；账号运营页三账号数据；15 个站内链接 200；三份 PDF 正确；无 admin/API；见 [pages-qa.log](qa/pages-qa.log) |
+| GitHub Pages 静态导出（本机子路径仿真） | 通过 | 13 个公开路由 × 6 档宽度共 78 次：200、无溢出、单 h1、canonical 指向 GitHub Pages、图片已加载；移动菜单；筛选刷新保留；目录高亮；账号运营页三账号数据；产品详情页四张图按 01→04 展示；16 个站内链接 200；三份 PDF 正确；无 admin/API；见 [pages-qa.log](qa/pages-qa.log) |
 
 > E2E 日志末尾的 422、409 是**故意测试失败上传和删除被引用素材**产生的预期响应；不是未处理错误。测试脚本随后恢复数据、重启服务。
 
@@ -65,9 +65,9 @@
 
 ## 2.1 GitHub Pages 静态版验收
 
-- 导出命令：`npm run pages:export`；自检结果：12 个公开页面 + 404、3 份 PDF、227 个样式/字体/图片/视频资源，输出到 `dist-pages/`，未包含 `admin/`、`api/`、草稿或本地地址。
+- 导出命令：`npm run pages:export`；自检结果：13 个公开页面 + 404、3 份 PDF、261 个样式/字体/图片/视频资源，输出到 `dist-pages/`，未包含 `admin/`、`api/`、草稿或本地地址。
 - 静态预览地址：`http://127.0.0.1:4173/zhaoyidi-portfolio/`（`npm run pages:preview`），模拟 GitHub Pages 项目子路径。
-- 真实 Edge 检查：72 次页面检查全部通过；所有实际图片加载成功；所有 CSS/字体/氛围图请求成功；移动菜单 Esc 与焦点；筛选 `?field=data` 刷新保留；项目目录高亮；15 个站内链接全部 200；三份静态 PDF 各自正确并返回 `%PDF-`；robots/sitemap 指向 `https://dieu-12138.github.io/zhaoyidi-portfolio/`；不存在 `/admin`（404）。
+- 真实 Edge 检查：78 次页面检查全部通过；所有实际图片加载成功；所有 CSS/字体/氛围图请求成功；移动菜单 Esc 与焦点；筛选 `?field=data` 刷新保留；项目目录高亮；16 个站内链接全部 200；三份静态 PDF 各自正确并返回 `%PDF-`；robots/sitemap 指向 `https://dieu-12138.github.io/zhaoyidi-portfolio/`；不存在 `/admin`（404）。
 - `canonical` 已修复为保留 `SITE_URL` 的子路径；`srcset`、图组/灯箱 `href`、视频 `data-src`/`data-poster` 和媒体库文件复制均在导出脚本中处理。
 - 当前静态验收基于初始无项目媒体状态；媒体导出逻辑已实现，但新增图片/视频后仍建议先 `npm run pages:export && npm run pages:preview` 检查，再 `pages:publish`。
 - **尚未发生**：GitHub 远端 Actions 实际构建/部署；需要你执行 `git push` 并在仓库 Settings → Pages 选择 GitHub Actions。本机无法用你的 GitHub 登录状态代为点击。

@@ -31,14 +31,11 @@ const experienceViews = experiences.map((exp, expIndex) => {
   });
   return { exp, expIndex, expMetrics, usableGallery, actions: expActions[expIndex] };
 });
-const showcaseMedia = [0, 1, 2]
-  .map((index) => {
-    const mediaId = store.site.experienceShowcaseMediaIds?.[index];
-    const media = mediaId ? getMediaById(store, mediaId) : undefined;
-    return media && media.status === 'ready' && media.kind === 'image' ? media : null;
-  })
-  .filter((media): media is NonNullable<typeof media> => Boolean(media));
-const showcaseLayout = showcaseMedia.length === 1 ? 'single' : showcaseMedia.length === 2 ? 'pair' : 'triple';
+const heroMediaId = store.site.experienceHeroMediaId;
+const heroMediaCandidate = heroMediaId ? getMediaById(store, heroMediaId) : undefined;
+const heroMedia = heroMediaCandidate && heroMediaCandidate.status === 'ready' && heroMediaCandidate.kind === 'image'
+  ? heroMediaCandidate
+  : undefined;
 ---
 
 <Layout
@@ -55,18 +52,17 @@ const showcaseLayout = showcaseMedia.length === 1 ? 'single' : showcaseMedia.len
         <p class="eyebrow">Experience Archive</p>
         <h1>从需求出发，到实践落地</h1>
       </div>
-      {showcaseMedia.length > 0 && (
-        <aside class={`experience-showcase is-${showcaseLayout}`} aria-label="项目展示图片">
-          {showcaseMedia.map((media, index) => (
-            <figure class="experience-showcase-item">
-              <MediaImage
-                media={media}
-                alt={media.alt || `项目展示图片 ${index + 1}`}
-                sizes="(min-width: 921px) 320px, (min-width: 761px) 340px, 320px"
-                loading="eager"
-              />
-            </figure>
-          ))}
+      {heroMedia && (
+        <aside class="experience-hero-aside" aria-label="实习产品展示">
+          <a class="experience-hero-image" href="/experience/product/" aria-label="查看该实习相关的产品图片">
+            <MediaImage
+              media={heroMedia}
+              alt={heroMedia.alt || 'Hello Kitty 易混词库产品界面截图'}
+              sizes="(min-width: 921px) 420px, (min-width: 761px) 440px, 92vw"
+              loading="eager"
+            />
+          </a>
+          <a class="experience-hero-link" href="/experience/product/">查看该实习相关的产品图片 <span aria-hidden="true">→</span></a>
         </aside>
       )}
     </div>

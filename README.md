@@ -3,7 +3,7 @@
 面向校招/实习投递的个人作品档案：AI 方向作品已完整上线，新媒体运营与初高中数学教育方向先提供入口卡、简历与教学经历，完整作品首页留待下一阶段补充。
 
 - 技术栈：Astro 5（Node SSR）+ React 管理后台 island + TypeScript + sharp；公开站可导出为 GitHub Pages 纯静态
-- 公开页面：`/`、`/ai/`、`/work/`（5 个 AI 项目详情）、`/account/`（个人账号运营成果）、`/experience/`、`/about/`、`/resume/`
+- 公开页面：`/`、`/ai/`、`/work/`（5 个 AI 项目详情）、`/account/`（个人账号运营成果）、`/experience/`、`/experience/product/`（实习产品图片）、`/about/`、`/resume/`
 - 管理后台：`/admin`（需登录）；发布采用「草稿 → 预览 → 发布快照」隔离
 - 公开联系方式只显示邮箱 `yd_zhao0916@163.com`；手机号和微信不进入页面、初始数据或公开简历
 

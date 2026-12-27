@@ -9,7 +9,7 @@ export const GET: APIRoute = async ({ url }) => {
   const base = (process.env.SITE_URL || url.origin).replace(/\/+$/, '');
   let store;
   try { store = readPublishedStore(); } catch { return new Response('Not ready', { status: 503 }); }
-  const paths = ['/', '/work/', '/account/', '/experience/', '/about/', '/resume/'];
+  const paths = ['/', '/work/', '/account/', '/experience/', '/experience/product/', '/about/', '/resume/'];
   for (const direction of store.directions.filter((d) => d.available)) paths.push(`/${direction.id}/`);
   for (const project of [...store.projects].sort((a, b) => a.workOrder - b.workOrder)) paths.push(`/work/${project.slug}/`);
   const lastmod = store.publishedAt ? `<lastmod>${escapeXml(store.publishedAt)}</lastmod>` : '';

@@ -50,14 +50,20 @@ test('账号运营页面的指标与区块引用完整', () => {
   }
 });
 
-test('实习经历首屏展示图片会登记到媒体使用', () => {
+test('实习经历首屏主图与产品详情图会登记到媒体使用', () => {
   const store = structuredClone(seed);
-  store.site.experienceShowcaseMediaIds = [null, 'showcase-test-media', null];
+  store.site.experienceHeroMediaId = 'hero-test-media';
+  store.site.experienceProductMediaIds = [null, 'gallery-test-media', null, null];
   const usage = collectMediaUsage(store);
-  const item = usage.find((entry) => entry.field === 'site.experienceShowcaseMediaIds.1');
-  assert.ok(item, '缺少首屏展示图片的媒体使用登记');
-  assert.equal(item?.id, 'showcase-test-media');
-  assert.equal(item?.href, '/experience/');
+  const hero = usage.find((entry) => entry.field === 'site.experienceHeroMediaId');
+  assert.ok(hero, '缺少首屏主图的媒体使用登记');
+  assert.equal(hero?.id, 'hero-test-media');
+  assert.equal(hero?.href, '/experience/');
+  const gallery = usage.find((entry) => entry.field === 'site.experienceProductMediaIds.1');
+  assert.ok(gallery, '缺少产品详情图的媒体使用登记');
+  assert.equal(gallery?.id, 'gallery-test-media');
+  assert.equal(gallery?.href, '/experience/product/');
+  assert.ok(gallery?.label.includes('02 删除单词'));
 });
 
 test('核心数字保持来源原值，不自行改写', () => {
