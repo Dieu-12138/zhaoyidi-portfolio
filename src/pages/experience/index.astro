@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import MetricCard from '../../components/MetricCard.astro';
 import Gallery from '../../components/Gallery.astro';
+import MediaImage from '../../components/MediaImage.astro';
 import StarDivider from '../../components/StarDivider.astro';
 import { getMediaById, getMetric, readDraftStore, readPublishedStore } from '../../lib/store';
 import { largestVariant } from '../../lib/media-utils';
@@ -30,6 +31,14 @@ const experienceViews = experiences.map((exp, expIndex) => {
   });
   return { exp, expIndex, expMetrics, usableGallery, actions: expActions[expIndex] };
 });
+const showcaseMedia = [0, 1, 2]
+  .map((index) => {
+    const mediaId = store.site.experienceShowcaseMediaIds?.[index];
+    const media = mediaId ? getMediaById(store, mediaId) : undefined;
+    return media && media.status === 'ready' && media.kind === 'image' ? media : null;
+  })
+  .filter((media): media is NonNullable<typeof media> => Boolean(media));
+const showcaseLayout = showcaseMedia.length === 1 ? 'single' : showcaseMedia.length === 2 ? 'pair' : 'triple';
 ---
 
 <Layout
@@ -40,25 +49,32 @@ const experienceViews = experiences.map((exp, expIndex) => {
   currentDirection="ai"
   bodyClass="page-experience"
 >
-  <section class="page-hero">
-    <div class="container page-hero-inner">
+  <section class="page-hero experience-hero">
+    <div class="container page-hero-inner experience-hero-inner">
       <div>
         <p class="eyebrow">Experience Archive</p>
-        <h1>把内容做成链路，把学习拆成小任务。</h1>
-        <p class="page-lede">两段经历：一段来自教育公司的内容运营实习，一段从高中毕业起持续的家教与暑期班课。</p>
+        <h1>从需求出发，到实践落地</h1>
       </div>
-      <div class="page-hero-stamp" aria-hidden="true">
-        <span>02</span>
-        <strong>Work</strong>
-        <small>IN PRACTICE</small>
-      </div>
+      {showcaseMedia.length > 0 && (
+        <aside class={`experience-showcase is-${showcaseLayout}`} aria-label="项目展示图片">
+          {showcaseMedia.map((media, index) => (
+            <figure class="experience-showcase-item">
+              <MediaImage
+                media={media}
+                alt={media.alt || `项目展示图片 ${index + 1}`}
+                sizes="(min-width: 921px) 320px, (min-width: 761px) 340px, 320px"
+                loading="eager"
+              />
+            </figure>
+          ))}
+        </aside>
+      )}
     </div>
     <div class="container">
       <nav class="anchor-pills" aria-label="经历页内导航">
         {experiences.map((exp, index) => (
           <a class="filter-pill" href={`#${exp.slug}`}><span>0{index + 1}</span> {index === 0 ? '厚载教育实习' : '教学经历'}</a>
         ))}
-        <a class="filter-pill" href="/resume/#teaching">教学方向简历 <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
   </section>

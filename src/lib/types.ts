@@ -242,6 +242,8 @@ export interface SiteConfig {
   name: string;
   title: string;
   emailPublic: string;
+  /** 实习经历页首屏的三张展示图片，位置顺序固定，可留空。 */
+  experienceShowcaseMediaIds?: (string | null)[];
   home: {
     heroEyebrow: string;
     heroTitle: string;

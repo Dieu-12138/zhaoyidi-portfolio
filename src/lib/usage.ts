@@ -34,6 +34,9 @@ export function collectMediaUsage(store: Store): MediaUsage[] {
   }
 
   add(store.profile.avatarMediaId || undefined, '个人头像 / 生活照', '/about/', 'profile.avatarMediaId');
+  (store.site.experienceShowcaseMediaIds || []).slice(0, 3).forEach((mediaId, index) => {
+    add(mediaId || undefined, `实习经历页展示图片 ${index + 1}`, '/experience/', `site.experienceShowcaseMediaIds.${index}`);
+  });
   for (const resume of store.resumes) add(resume.mediaId || undefined, `简历 PDF · ${resume.title}`, `/resume/#${resume.direction}`, `resumes.${resume.id}.mediaId`);
   return usage;
 }

@@ -4,6 +4,7 @@ import { buildSeed } from '../scripts/seed-data.mjs';
 import { validateStore } from '../src/lib/validate.ts';
 import { sanitizeRichHtml } from '../src/lib/sanitize.ts';
 import { ACCOUNT_OPERATIONS, accountAnchor } from '../src/lib/account-operations.ts';
+import { collectMediaUsage } from '../src/lib/usage.ts';
 
 const seed = buildSeed();
 const text = JSON.stringify(seed);
@@ -47,6 +48,16 @@ test('账号运营页面的指标与区块引用完整', () => {
     assert.ok(account.metricIds.every((id) => ids.has(id)), account.id);
     assert.equal(accountAnchor(account.id), `account-${account.id}`);
   }
+});
+
+test('实习经历首屏展示图片会登记到媒体使用', () => {
+  const store = structuredClone(seed);
+  store.site.experienceShowcaseMediaIds = [null, 'showcase-test-media', null];
+  const usage = collectMediaUsage(store);
+  const item = usage.find((entry) => entry.field === 'site.experienceShowcaseMediaIds.1');
+  assert.ok(item, '缺少首屏展示图片的媒体使用登记');
+  assert.equal(item?.id, 'showcase-test-media');
+  assert.equal(item?.href, '/experience/');
 });
 
 test('核心数字保持来源原值，不自行改写', () => {

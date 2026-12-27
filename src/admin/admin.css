@@ -249,6 +249,13 @@
 .adm-resume-file-missing { color: var(--ink-soft); font-size: 12px; }
 .adm-upload-row { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
 .adm-upload-row .adm-field-hint { flex: 1 1 200px; }
+.adm-showcase-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
+.adm-showcase-slot { min-width: 0; padding: 13px; border: 1px solid #e3d9e0; border-radius: 15px; background: rgba(255, 253, 251, .58); }
+.adm-showcase-slot-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.adm-showcase-slot-head strong { color: var(--ink); font-family: var(--font-serif); font-size: 13px; }
+.adm-showcase-slot-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); font-size: 10.5px; }
+.adm-showcase-slot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.adm-showcase-slot .adm-media-select-wrap { min-width: 0; }
 
 /* ---------- About / Home helpers ---------- */
 .adm-repeat-list { display: flex; flex-direction: column; gap: 9px; }
@@ -356,7 +363,7 @@
   .adm-content { padding: 17px 12px 78px; }
   .adm-editor-head { flex-direction: column; gap: 12px; }
   .adm-editor-actions { justify-content: flex-start; }
-  .adm-form-grid, .adm-help-grid, .adm-two-col-lists { grid-template-columns: minmax(0, 1fr); }
+  .adm-form-grid, .adm-help-grid, .adm-two-col-lists, .adm-showcase-grid { grid-template-columns: minmax(0, 1fr); }
   .adm-form-grid-inline { grid-template-columns: minmax(0, 1fr); }
   .adm-field-full { grid-column: auto; }
   .adm-section-summary { padding: 14px 15px; }

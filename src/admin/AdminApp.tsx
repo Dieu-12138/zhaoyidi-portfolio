@@ -376,7 +376,7 @@ export default function AdminApp() {
               busy={Boolean(busy)}
             />
           )}
-          {tab === 'experiences' && <ExperiencesPanel store={store} update={update} />}
+          {tab === 'experiences' && <ExperiencesPanel store={store} update={update} upload={upload} />}
           {tab === 'about' && <AboutEditor store={store} update={update} />}
           {tab === 'resume' && <ResumePanel store={store} update={update} upload={upload} />}
           {tab === 'media' && <MediaLibrary store={store} update={update} upload={upload} onDeleteMedia={deleteMedia} jobs={jobs} />}

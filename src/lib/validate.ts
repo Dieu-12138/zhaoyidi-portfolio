@@ -90,6 +90,9 @@ export function validateStore(store: Store, mode: 'draft' | 'publish'): Validati
   for (const key of ['heroEyebrow', 'heroTitle', 'heroIntro', 'primaryLabel', 'primaryHref', 'secondaryLabel', 'secondaryHref', 'featuredTitle', 'directionsTitle'] as const) {
     if (!exists(store.site.home[key])) errors.push({ path: `site.home.${key}`, message: '首页文案不能为空' });
   }
+  for (const [index, mediaId] of (store.site.experienceShowcaseMediaIds || []).slice(0, 3).entries()) {
+    if (mediaId) validateMediaKind(store, mediaId, ['image'], `site.experienceShowcaseMediaIds.${index}`, errors);
+  }
 
   for (const metric of store.metrics) {
     if (!exists(metric.value)) errors.push({ path: `metrics.${metric.id}.value`, message: '指标值不能为空' });

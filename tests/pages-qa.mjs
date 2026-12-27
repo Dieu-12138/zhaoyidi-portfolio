@@ -118,6 +118,13 @@ assert.equal((await page.locator('#contact').innerText()).includes('不展示手
 assert.equal(await page.locator('.about-resume-links a').count(), 2, '联系区应只保留 AI 与内容运营两份简历');
 assert.equal((await page.locator('.about-resume-links').innerText()).includes('初高中数学与教育'), false);
 assert.equal(await page.locator('.site-footer a').evaluateAll((links) => links.some((link) => (link.getAttribute('href') || '').includes('#data-notes'))), false, '页脚不应再链接到被删除的数据口径说明');
+await page.goto(preview + '/experience/', { waitUntil: 'networkidle' });
+assert.equal((await page.locator('.experience-hero h1').innerText()).trim(), '从需求出发，到实践落地');
+assert.equal(await page.locator('.experience-hero .page-lede').count(), 0, '经历页首屏介绍段应已删除');
+assert.equal(await page.locator('.experience-hero .page-hero-stamp').count(), 0, '经历页首屏 Work 图标应已去除');
+assert.equal((await page.locator('.experience-hero').innerText()).includes('两段经历'), false);
+assert.equal(await page.locator('.anchor-pills a').evaluateAll((links) => links.some((link) => (link.textContent || '').includes('教学方向简历'))), false, '经历页首屏不应再有教学方向简历链接');
+assert.equal(await page.locator('.anchor-pills a[href="/zhaoyidi-portfolio/resume/#teaching"]').count(), 0);
 await page.goto(preview + '/work/mingxue-acupoint-ar/', { waitUntil: 'networkidle' });
 
 // 项目目录
