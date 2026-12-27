@@ -16,10 +16,10 @@ const resumeMedia = getResumeMedia(store, resume);
 const resumeHref = resumeMedia?.filePath ? `/download/resume/${currentDirection}` : `/resume/#${currentDirection}`;
 const resumeName = resumeMedia?.originalName || '简历';
 const links = [
-  { href: '/work/', label: '作品', active: pathname === '/work' || pathname.startsWith('/work/') },
-  { href: '/experience/', label: '经历', active: pathname.startsWith('/experience') },
-  { href: '/about/', label: '关于', active: pathname.startsWith('/about') },
-  { href: '/ai/', label: 'AI 方向', active: pathname.startsWith('/ai') },
+  { href: '/', label: '首页', active: pathname === '/' },
+  { href: '/about/', label: '关于我', active: pathname.startsWith('/about') },
+  { href: '/ai/', label: '个人AI方向作品', active: pathname.startsWith('/ai') || pathname.startsWith('/work') },
+  { href: '/experience/', label: '个人账号运营成果', active: pathname.startsWith('/experience') },
   { href: '/resume/', label: '简历', active: pathname.startsWith('/resume') },
 ];
 ---
@@ -60,11 +60,10 @@ const links = [
   </div>
   <nav class="mobile-menu-nav" aria-label="移动端导航">
     <a href="/">首页 <span aria-hidden="true">↗</span></a>
-    <a href="/work/">作品档案 <span aria-hidden="true">↗</span></a>
-    <a href="/ai/">AI 应用开发方向 <span aria-hidden="true">↗</span></a>
-    <a href="/experience/">经历 <span aria-hidden="true">↗</span></a>
     <a href="/about/">关于我 <span aria-hidden="true">↗</span></a>
-    <a href="/resume/">三份方向简历 <span aria-hidden="true">↗</span></a>
+    <a href="/ai/">个人AI方向作品 <span aria-hidden="true">↗</span></a>
+    <a href="/experience/">个人账号运营成果 <span aria-hidden="true">↗</span></a>
+    <a href="/resume/">简历 <span aria-hidden="true">↗</span></a>
   </nav>
   <div class="mobile-menu-foot">
     <a class="btn btn-primary" href={resumeHref} download={resumeMedia ? resumeName : undefined}>下载当前方向简历 <span aria-hidden="true">↓</span></a>

@@ -22,7 +22,7 @@ page.on('console', (message) => { if (message.type() === 'error') errors.push(`c
 page.on('requestfailed', (request) => failedRequests.push(`${request.url()} ${request.failure()?.errorText || ''}`));
 
 const routeList = ['/', '/ai/', '/work/', '/work/dsh-boss-autopilot/', '/work/mingxue-acupoint-ar/', '/work/fitetf-data-pipeline/', '/work/hello-kitty-wordbook/', '/work/desktop-edge-glow/', '/experience/', '/about/', '/resume/'];
-const widths = [360, 390, 768, 1024, 1440];
+const widths = [360, 390, 768, 921, 1024, 1440];
 let checks = 0;
 for (const width of widths) {
   await page.setViewportSize({ width, height: width < 700 ? 844 : 1000 });
@@ -43,6 +43,9 @@ for (const width of widths) {
     assert.equal(state.phoneLeak, false, `${route} @${width} phone leak`);
     assert.equal(state.previewRibbon, false, `${route} @${width} admin ribbon leaked`);
     assert.equal(state.canonical, `${siteUrl}${route}`, `${route} canonical`);
+    if (width === 1440) {
+      assert.deepEqual((await page.locator('.main-nav .nav-link').allTextContents()).map((text) => text.trim()), ['首页', '关于我', '个人AI方向作品', '个人账号运营成果', '简历']);
+    }
     checks += 1;
   }
 }
