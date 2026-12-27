@@ -125,6 +125,8 @@ assert.equal(await page.locator('.experience-hero .page-hero-stamp').count(), 0,
 assert.equal((await page.locator('.experience-hero').innerText()).includes('两段经历'), false);
 assert.equal(await page.locator('.anchor-pills a').evaluateAll((links) => links.some((link) => (link.textContent || '').includes('教学方向简历'))), false, '经历页首屏不应再有教学方向简历链接');
 assert.equal(await page.locator('.anchor-pills a[href="/zhaoyidi-portfolio/resume/#teaching"]').count(), 0);
+assert.equal(await page.locator('main a[href="/zhaoyidi-portfolio/resume/#teaching"]').count(), 0, '经历页不应再有教学方向简历链接');
+assert.equal((await page.locator('main').innerText()).includes('教学方向简历'), false);
 await page.goto(preview + '/work/mingxue-acupoint-ar/', { waitUntil: 'networkidle' });
 
 // 项目目录
