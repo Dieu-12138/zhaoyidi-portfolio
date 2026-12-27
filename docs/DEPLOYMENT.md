@@ -64,7 +64,7 @@ docker compose up -d --build
 docker compose logs -f portfolio
 ```
 
-- 宿主机访问 `http://服务器IP:4321/`；正式上线请在前面加 Caddy/Nginx/Cloudflare 代理，自动签发 HTTPS，把 `.env` 的 `SITE_URL` 改为 `https://你的域名`。云厂商安全组只需暴露 443（以及部署/维护需要的 22），不要在公网直接明文暴露 4321 后台。
+- Compose 只把应用绑定到 `127.0.0.1:4321`，**不要**在安全组直接向公网暴露 4321 后台。正式上线需要域名 + Caddy/Nginx/Cloudflare 代理自动签发 HTTPS，把 `.env` 的 `SITE_URL` 改为 `https://你的域名`；云厂商安全组只需暴露 443 和 80（以及部署/维护需要的 22）。完整、适合国内支付宝/微信付款的云服务器路线见 [国内云服务器部署说明](DOMESTIC_VPS.md)。
 - 数据在命名卷 `portfolio_data` 的 `/data`；首次启动没有 `drafts/store.json` 时会自动 seed。备份/迁移使用 `docker run --rm -v zhaoyidi-portfolio_portfolio_data:/data -v "$PWD":/backup alpine tar czf /backup/portfolio-data.tgz -C /data .`（卷名前缀按 `docker volume ls` 实际名称调整）。
 - Compose 会读取 `.env`，但环境块覆盖 `HOST`、`PORT`、`DATA_DIR`；`SITE_URL` 建议写正式 HTTPS 地址。
 - 本机直接运行（不走 Docker）见根 [README](../README.md#快速开始本机-windows--macos--linux)。

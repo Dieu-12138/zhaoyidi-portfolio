@@ -1,0 +1,6 @@
+# 复制到 /etc/caddy/Caddyfile，并把域名换成你自己的；
+# 域名 A 记录需指向服务器公网 IP，安全组放行 80 与 443。
+你的域名 {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:4321
+}

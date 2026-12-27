@@ -3,7 +3,8 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "4321:4321"
+      # 只让宿主机本地的 Caddy/Nginx 访问；不要直接向公网暴露后台端口。
+      - "127.0.0.1:4321:4321"
     env_file:
       - .env
     environment:

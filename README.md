@@ -134,6 +134,7 @@ docs/                  后台说明、验收清单、数字映射、部署说明
 - [验收清单与已通过结果](docs/ACCEPTANCE.md)
 - [展示数字 ← 数据源字段映射](docs/METRIC_MAP.md)
 - [部署说明（Docker / Render / 临时预览）](docs/DEPLOYMENT.md)
+- [不用国际信用卡的替代路线：国内云服务器 + Docker + Caddy](docs/DOMESTIC_VPS.md)
 - [本地管理员凭据（仅本机）](docs/LOCAL_ADMIN_CREDENTIALS.md)
 
 ## 已知边界
