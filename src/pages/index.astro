@@ -1,0 +1,163 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import StarDivider from '../components/StarDivider.astro';
+import { getMetric, readDraftStore, readPublishedStore } from '../lib/store';
+import { getResumeMedia } from '../lib/media-utils';
+import { DIRECTION_LABELS } from '../lib/types';
+
+const preview = Astro.url.searchParams.get('preview') === '1' && Boolean(Astro.locals.admin);
+const store = preview ? readDraftStore() : readPublishedStore();
+const home = store.site.home;
+const directions = [...store.directions].sort((a, b) => a.order - b.order);
+const featured = store.projects
+  .filter((p) => p.featuredOnHome)
+  .sort((a, b) => (a.featuredOnHome?.order || 999) - (b.featuredOnHome?.order || 999))
+  .slice(0, 4);
+const resumeLinks = directions.map((direction) => {
+  const resume = store.resumes.find((r) => r.id === direction.resumeId);
+  const media = getResumeMedia(store, resume);
+  return { direction, resume, media };
+});
+
+const title = store.site.title;
+const description = `${home.heroIntro} 作品包括 DSH 本地插件、AR 穴位交互、FitETF 数据工程、Hello Kitty 易混词库。`;
+---
+
+<Layout store={store} title={title} description={description} canonicalPath="/">
+  <section class="home-hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="container home-hero-grid">
+      <div class="home-hero-copy">
+        <p class="eyebrow">{home.heroEyebrow}</p>
+        <h1>{home.heroTitle}</h1>
+        <p class="hero-intro">{home.heroIntro}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={home.primaryHref}>{home.primaryLabel} <span aria-hidden="true">→</span></a>
+          <a class="btn btn-secondary" href={home.secondaryHref}>{home.secondaryLabel} <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="hero-facts" aria-label="个人教育信息">
+          <span><i aria-hidden="true">✦</i> {store.profile.school}</span>
+          <span><i aria-hidden="true">✦</i> {store.profile.major}</span>
+          <span><i aria-hidden="true">✦</i> {store.profile.degree} · {store.profile.eduStart}–{store.profile.eduEnd}</span>
+        </div>
+      </div>
+      <aside class="hero-art-wrap" aria-label="站点装饰背景">
+        <div class="hero-art">
+          <img src="/atmosphere/blush-floral.jpg" alt="" width="1080" height="1527" loading="eager" decoding="async" />
+          <span class="hero-art-veil" aria-hidden="true"></span>
+          <span class="hero-art-star hero-art-star-one" aria-hidden="true">✦</span>
+          <span class="hero-art-star hero-art-star-two" aria-hidden="true">✦</span>
+          <div class="hero-art-caption">
+            <span>ART DIRECTION</span>
+            <strong>AI <i>×</i> CONTENT <i>×</i> EDUCATION</strong>
+            <small>站点氛围素材 · 非项目作品</small>
+          </div>
+        </div>
+        <div class="hero-float glass-card">
+          <span class="hero-float-star" aria-hidden="true">✦</span>
+          <span>第一阶段已上线</span>
+          <strong>AI 应用开发方向</strong>
+          <a href="/ai/">进入方向 <span aria-hidden="true">→</span></a>
+        </div>
+      </aside>
+    </div>
+    <div class="container hero-long-rule" aria-hidden="true"><span></span><i>✦</i><span></span></div>
+  </section>
+
+  <section class="section directions-section" aria-labelledby="directions-title">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Three Lenses</p>
+          <h2 id="directions-title">{home.directionsTitle}</h2>
+        </div>
+        <p class="section-aside">同一份经历，按招聘方向重排证据与阅读顺序。</p>
+      </div>
+      <div class="direction-grid">
+        {directions.map((direction) => {
+          const proof = getMetric(store, direction.proofMetricId);
+          return (
+            <a class:list={['direction-card', `direction-card-${direction.id}`, { 'is-live': direction.available }]} href={direction.ctaHref}>
+              <div class="direction-card-top">
+                <span class="direction-no">0{direction.order}</span>
+                <span class="direction-status">{direction.available ? '已上线' : '作品页筹备中'}</span>
+              </div>
+              <div class="direction-card-copy">
+                <h3>{direction.cardTitle}</h3>
+                <p class="direction-line">{direction.cardLine}</p>
+                {direction.cardNote && <p class="direction-note">{direction.cardNote}</p>}
+              </div>
+              {proof && (
+                <div class="direction-proof">
+                  <span class="proof-value">{proof.value}</span>
+                  <span class="proof-label">{proof.label}</span>
+                  <span class="proof-summary">{proof.summary}</span>
+                </div>
+              )}
+              <span class="direction-cta">{direction.ctaLabel} <span aria-hidden="true">→</span></span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="section featured-section" aria-labelledby="featured-title">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Selected Work</p>
+          <h2 id="featured-title">{home.featuredTitle}</h2>
+        </div>
+        <a class="text-link" href="/work/">查看全部作品 <span aria-hidden="true">→</span></a>
+      </div>
+      {featured.length > 0 ? (
+        <div class="project-grid project-grid-home">
+          {featured.map((project) => (
+            <ProjectCard project={project} store={store} variant="mosaic" from="ai" />
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">作品正在整理中，稍后见。</div>
+      )}
+    </div>
+  </section>
+
+  <section class="section home-about-section" aria-labelledby="about-summary-title">
+    <div class="container">
+      <div class="about-panel glass-card">
+        <div class="about-panel-copy">
+          <p class="eyebrow">About</p>
+          <h2 id="about-summary-title">关于我</h2>
+          <p>{store.profile.shortBio}</p>
+          <p>{store.profile.aboutIntro[1]}</p>
+          <a class="text-link" href="/about/">更多关于我、技能与经历 <span aria-hidden="true">→</span></a>
+        </div>
+        <blockquote class="about-quote">
+          <span class="quote-mark" aria-hidden="true">“</span>
+          <p>{home.closingQuote}</p>
+          <footer>赵一迪 · 作品与数据口径说明</footer>
+        </blockquote>
+      </div>
+
+      <div class="closing-panel" id="resumes">
+        <div class="closing-copy">
+          <p class="eyebrow">Resume Lane</p>
+          <h2>带着方向来，直接取对应简历。</h2>
+          <p>{home.closingNote}</p>
+          <a class="text-link" href={home.closingLinkHref}>{home.closingLinkLabel}</a>
+        </div>
+        <div class="resume-quicklinks" aria-label="三份方向简历快捷入口">
+          {resumeLinks.map(({ direction, media }) => (
+            <a class="resume-quicklink" href={`/resume/#${direction.id}`}>
+              <span class="resume-quicklink-label">{DIRECTION_LABELS[direction.id]}</span>
+              <span class="resume-quicklink-state">{media ? 'PDF 可下载' : '待上传'} <span aria-hidden="true">→</span></span>
+            </a>
+          ))}
+        </div>
+        <StarDivider compact />
+      </div>
+    </div>
+  </section>
+</Layout>

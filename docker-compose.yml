@@ -1,0 +1,18 @@
+services:
+  portfolio:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "4321:4321"
+    env_file:
+      - .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4321
+      DATA_DIR: /data
+      # 对外访问时请把 .env 的 SITE_URL 改成真实域名（含 https://）
+    volumes:
+      - portfolio_data:/data
+
+volumes:
+  portfolio_data:

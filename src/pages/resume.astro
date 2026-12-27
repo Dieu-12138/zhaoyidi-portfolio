@@ -1,0 +1,82 @@
+---
+import Layout from '../layouts/Layout.astro';
+import StarDivider from '../components/StarDivider.astro';
+import { readDraftStore, readPublishedStore } from '../lib/store';
+import { estimateSizeLabel, formatDate, getResumeMedia } from '../lib/media-utils';
+import { DIRECTION_LABELS } from '../lib/types';
+
+const preview = Astro.url.searchParams.get('preview') === '1' && Boolean(Astro.locals.admin);
+const store = preview ? readDraftStore() : readPublishedStore();
+const order = { ai: 0, media: 1, teaching: 2 };
+const resumes = [...store.resumes].sort((a, b) => order[a.direction] - order[b.direction]);
+const cards = resumes.map((resume) => ({ resume, media: getResumeMedia(store, resume) }));
+---
+
+<Layout
+  store={store}
+  title="三个方向简历下载｜赵一迪"
+  description="赵一迪的三份方向简历：AI 应用开发 / 自动化工具开发、新媒体运营 / 内容运营、初高中数学教师 / 教育方向。公开联系方式仅邮箱。"
+  canonicalPath="/resume/"
+  currentDirection="ai"
+  bodyClass="page-resume"
+>
+  <section class="page-hero">
+    <div class="container page-hero-inner">
+      <div>
+        <p class="eyebrow">Resume Library</p>
+        <h1>选择你的招聘方向。</h1>
+        <p class="page-lede">三份简历事实同源，只调整证据顺序、重点与措辞，不是三套不同的经历。公开PDF版本不展示手机号，公开联系方式仅邮箱。</p>
+      </div>
+      <div class="page-hero-stamp" aria-hidden="true">
+        <span>03</span>
+        <strong>PDF</strong>
+        <small>THREE FOCUSES</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="section resume-section">
+    <div class="container">
+      <div class="resume-grid">
+        {cards.map(({ resume, media }, index) => (
+          <article class:list={['resume-card', { 'resume-card-primary': index === 0 }]} id={resume.direction}>
+            <div class="resume-card-head">
+              <span class="resume-card-index">0{index + 1}</span>
+              <span class:list={['resume-status', media ? 'is-ready' : 'is-pending']}>{media ? 'PDF 可下载' : '待上传'}</span>
+            </div>
+            <p class="eyebrow">{DIRECTION_LABELS[resume.direction]}</p>
+            <h2>{resume.title}</h2>
+            <p class="resume-description">{resume.description}</p>
+            {media ? (
+              <>
+                <dl class="resume-file-meta">
+                  <div><dt>文件</dt><dd>{media.originalName}</dd></div>
+                  <div><dt>格式</dt><dd>PDF</dd></div>
+                  <div><dt>大小</dt><dd>{estimateSizeLabel(media.bytes)}</dd></div>
+                  <div><dt>更新</dt><dd>{formatDate(media.updatedAt)}</dd></div>
+                </dl>
+                <a class="btn btn-primary resume-download" href={`/download/resume/${resume.direction}`} download={media.originalName}>
+                  下载 PDF <span aria-hidden="true">↓</span>
+                </a>
+              </>
+            ) : (
+              <div class="resume-pending-note">
+                <strong>待上传</strong>
+                <p>该方向简历尚未上传，暂时没有下载链接。上传后会在后台显示文件大小与更新时间。</p>
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+
+      <div class="resume-privacy glass-card">
+        <span class="resume-privacy-star" aria-hidden="true">✦</span>
+        <div>
+          <h2>关于公开版本</h2>
+          <p>三份公开 PDF 均从最新量化终稿导出，并移除了手机号，只保留邮箱作为公开联系方式。网站其他页面同样不展示手机号、微信或二维码。需要联系时，请发邮件至 <a href={`mailto:${store.site.emailPublic}`}>{store.site.emailPublic}</a>。</p>
+        </div>
+      </div>
+      <StarDivider compact />
+    </div>
+  </section>
+</Layout>

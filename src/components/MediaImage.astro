@@ -1,0 +1,43 @@
+---
+import type { MediaAsset } from '../lib/types';
+import { largestVariant, srcSet } from '../lib/media-utils';
+
+interface Props {
+  media: MediaAsset;
+  alt: string;
+  class?: string;
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  width?: number;
+  height?: number;
+}
+
+const {
+  media,
+  alt,
+  class: className = '',
+  sizes = '(min-width: 1024px) 760px, 100vw',
+  loading = 'lazy',
+  width,
+  height,
+} = Astro.props;
+const avif = srcSet(media, 'avif');
+const webp = srcSet(media, 'webp');
+const fallback = largestVariant(media, 'webp');
+---
+
+{fallback && (
+  <picture class:list={['media-picture', className]}>
+    {avif && <source type="image/avif" srcset={avif} sizes={sizes} />}
+    {webp && <source type="image/webp" srcset={webp} sizes={sizes} />}
+    <img
+      class="media-img"
+      src={`/media/${fallback.path}`}
+      alt={alt}
+      width={width || media.width || fallback.width}
+      height={height || media.height || fallback.height}
+      loading={loading}
+      decoding="async"
+    />
+  </picture>
+)}

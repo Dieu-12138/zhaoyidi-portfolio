@@ -1,0 +1,46 @@
+---
+import type { GalleryItem, Store } from '../lib/types';
+import { getMediaById } from '../lib/store';
+import { largestVariant } from '../lib/media-utils';
+import MediaImage from './MediaImage.astro';
+
+interface Props {
+  items: GalleryItem[];
+  store: Store;
+  group: string;
+  columns?: 'two' | 'auto';
+}
+const { items, store, group, columns = 'two' } = Astro.props;
+const usable = items
+  .map((item) => ({ item, media: getMediaById(store, item.mediaId) }))
+  .filter(({ item, media }) => media && media.status === 'ready' && media.kind === 'image' && item.caption);
+---
+
+{usable.length > 0 && (
+  <div class:list={['evidence-grid', `evidence-grid-${columns}`]}>
+    {usable.map(({ item, media }) => {
+      const full = largestVariant(media, 'webp');
+      if (!media || !full) return null;
+      return (
+        <figure class="evidence-item">
+          <a
+            class="evidence-link"
+            href={`/media/${full.path}`}
+            data-lightbox={group}
+            data-caption={item.caption}
+            data-alt={item.alt || item.caption}
+            aria-label={`查看大图：${item.caption}`}
+          >
+            <MediaImage
+              media={media}
+              alt={item.alt || ''}
+              sizes="(min-width: 1024px) 760px, 100vw"
+            />
+            <span class="evidence-zoom" aria-hidden="true">↗</span>
+          </a>
+          <figcaption>{item.caption}</figcaption>
+        </figure>
+      );
+    })}
+  </div>
+)}

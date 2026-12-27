@@ -1,0 +1,14 @@
+---
+interface Props {
+  compact?: boolean;
+  label?: string;
+}
+const { compact = false, label = '' } = Astro.props;
+---
+
+<div class:list={['star-divider', { 'is-compact': compact }]} role="presentation">
+  <span class="star-divider-line"></span>
+  <span class="star-divider-mark" aria-hidden="true">✦</span>
+  {label && <span class="star-divider-label">{label}</span>}
+  <span class="star-divider-line"></span>
+</div>

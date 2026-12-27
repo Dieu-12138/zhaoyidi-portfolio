@@ -1,0 +1,243 @@
+---
+import Layout from '../layouts/Layout.astro';
+import StarDivider from '../components/StarDivider.astro';
+import MediaImage from '../components/MediaImage.astro';
+import { getMediaById, readDraftStore, readPublishedStore } from '../lib/store';
+import { getResumeMedia } from '../lib/media-utils';
+import { DIRECTION_LABELS } from '../lib/types';
+
+const preview = Astro.url.searchParams.get('preview') === '1' && Boolean(Astro.locals.admin);
+const store = preview ? readDraftStore() : readPublishedStore();
+const profile = store.profile;
+const avatar = getMediaById(store, profile.avatarMediaId);
+const resumes = [...store.resumes].sort((a, b) => {
+  const order = { ai: 0, media: 1, teaching: 2 };
+  return order[a.direction] - order[b.direction];
+});
+const metricGroups = [
+  { title: 'AI 应用与数据', ids: store.metrics.filter((m) => m.id.startsWith('m-boss') || m.id.startsWith('m-ar') || m.id.startsWith('m-fit') || m.id.startsWith('m-kitty') || m.id.startsWith('m-glow')).map((m) => m.id) },
+  { title: '内容运营与教学', ids: store.metrics.filter((m) => m.id.startsWith('m-matrix') || m.id.startsWith('m-edu') || m.id.startsWith('m-houzai') || m.id.startsWith('m-teach')).map((m) => m.id) },
+];
+---
+
+<Layout
+  store={store}
+  title="关于赵一迪｜经历、技能与数据口径"
+  description="上海理工大学数据科学与大数据技术本科生赵一迪：工作方式、技能、教育、证书、竞赛、兴趣，以及所有公开数字的来源与口径。"
+  canonicalPath="/about/"
+  currentDirection="ai"
+  bodyClass="page-about"
+>
+  <section class="page-hero about-hero">
+    <div class="container about-hero-grid">
+      <div>
+        <p class="eyebrow">About</p>
+        <h1>关于赵一迪</h1>
+        <p class="page-lede">{profile.shortBio}</p>
+        <div class="about-meta-row">
+          <span>{profile.school}</span>
+          <span>{profile.major}</span>
+          <span>{profile.degree}</span>
+          <span>{profile.eduStart}–{profile.eduEnd}</span>
+        </div>
+      </div>
+      {avatar && avatar.status === 'ready' && avatar.kind === 'image' && (
+        <figure class="about-avatar">
+          <MediaImage media={avatar} alt={avatar.alt || '赵一迪个人照片'} sizes="320px" />
+          {avatar.caption && <figcaption>{avatar.caption}</figcaption>}
+        </figure>
+      )}
+      {!avatar && (
+        <aside class="about-card glass-card" aria-label="个人名片">
+          <span class="about-card-star" aria-hidden="true">✦</span>
+          <p class="eyebrow">Hello, I’m</p>
+          <p class="about-card-name">{profile.displayName}</p>
+          <p class="about-card-latin">{profile.latinName}</p>
+          <p>{profile.shortBio}</p>
+          <a class="text-link" href={`mailto:${store.site.emailPublic}`}>{store.site.emailPublic} <span aria-hidden="true">↗</span></a>
+        </aside>
+      )}
+    </div>
+  </section>
+
+  <div class="container about-layout">
+    <div class="about-main">
+      <section class="about-section" id="story">
+        <div class="story-section-heading">
+          <p class="eyebrow">Story</p>
+          <h2>现在与过去</h2>
+        </div>
+        <div class="about-prose">
+          {profile.aboutIntro.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      </section>
+
+      <section class="about-section" id="working-style">
+        <div class="story-section-heading">
+          <p class="eyebrow">Working Style</p>
+          <h2>我怎么做事情</h2>
+        </div>
+        <div class="working-grid">
+          {profile.workingStyle.map((item, index) => (
+            <article class="working-card">
+              <span class="working-index">0{index + 1}</span>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="about-section" id="skills">
+        <div class="story-section-heading">
+          <p class="eyebrow">Toolkit</p>
+          <h2>技能与工具</h2>
+        </div>
+        <div class="skill-groups">
+          {profile.skillsGroups.map((group) => (
+            <div class="skill-group">
+              <h3>{group.title}</h3>
+              <div class="tag-cloud">{group.items.map((item) => <span class="tag">{item}</span>)}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="about-section" id="education">
+        <div class="story-section-heading">
+          <p class="eyebrow">Education</p>
+          <h2>教育经历</h2>
+        </div>
+        <div class="education-card">
+          <div class="education-head">
+            <div>
+              <h3>{profile.school}</h3>
+              <p>{profile.major} · {profile.degree}</p>
+            </div>
+            <span class="education-date">{profile.eduStart}–{profile.eduEnd}</span>
+          </div>
+          <details class="education-courses">
+            <summary>主修课程 <span aria-hidden="true">＋</span></summary>
+            <div class="tag-cloud">{profile.educationCourses.map((course) => <span class="tag tag-soft">{course}</span>)}</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="about-section" id="credentials">
+        <div class="story-section-heading">
+          <p class="eyebrow">Credentials</p>
+          <h2>证书与竞赛</h2>
+        </div>
+        <div class="credentials-grid">
+          <div class="credential-card">
+            <h3>证书与成绩</h3>
+            <ul class="credential-list">
+              {profile.certificates.map((item) => (
+                <li><strong>{item.name}</strong>{item.detail && <span>{item.detail}</span>}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="credential-card">
+            <h3>学科竞赛</h3>
+            <ul class="credential-list">
+              {profile.competitions.map((item) => (
+                <li><strong>{item.name}</strong>{item.detail && <span>{item.detail}</span>}</li>
+              ))}
+            </ul>
+            <p class="credential-note">竞赛名称按事实底稿原名呈现，未自行补写奖项级别。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section" id="interests">
+        <div class="story-section-heading">
+          <p class="eyebrow">Off Screen</p>
+          <h2>兴趣与特长</h2>
+        </div>
+        <div class="interest-cloud">
+          {profile.interests.map((item, index) => (
+            <span class:list={['interest-chip', { 'is-accent': index % 3 === 1 }]}>{item}</span>
+          ))}
+        </div>
+      </section>
+
+      <section class="about-section" id="contact">
+        <div class="story-section-heading">
+          <p class="eyebrow">Contact</p>
+          <h2>联系与简历</h2>
+          <p class="story-section-lede">公开联系方式仅邮箱；不展示手机号、微信或二维码。</p>
+        </div>
+        <div class="contact-panel about-contact-panel">
+          <div>
+            <p class="eyebrow">Email</p>
+            <h3>{store.site.emailPublic}</h3>
+            <p>如果岗位方向匹配，欢迎直接发邮件说明来意；也可以先下载对应方向的简历。</p>
+          </div>
+          <a class="btn btn-primary" href={`mailto:${store.site.emailPublic}`}>发邮件 <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="about-resume-links">
+          {resumes.map((resume) => {
+            const media = getResumeMedia(store, resume);
+            return (
+              <a href={`/resume/#${resume.direction}`}>
+                <span>{DIRECTION_LABELS[resume.direction]}</span>
+                <strong>{media ? 'PDF 可下载' : '待上传'} <span aria-hidden="true">→</span></strong>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      <section class="about-section" id="data-notes">
+        <div class="story-section-heading">
+          <p class="eyebrow">Data Notes</p>
+          <h2>数据口径说明</h2>
+          <p class="story-section-lede">结果数字只在同一份指标登记表中维护；下方保留每个数字的归属、样本与限制。</p>
+        </div>
+        <div class="data-note-intro">
+          <p>页面数字来自本人最新量化终稿简历、量化成果证据表、STAR 经历素材库以及 2026-12-27 的公开主页样本。团队结果、个人贡献、小样本验证和公开样本分别标注；四项教学结果因满分制与测评条件不同，不计算均值或统一提分率。</p>
+        </div>
+        <div class="metric-notes-groups">
+          {metricGroups.map((group) => (
+            <details class="data-notes-details" open={group.title === 'AI 应用与数据'}>
+              <summary>{group.title} <span class="data-notes-count">{group.ids.length} 项</span><span aria-hidden="true">＋</span></summary>
+              <div class="metric-ledger-full">
+                {group.ids.map((id) => {
+                  const metric = store.metrics.find((m) => m.id === id);
+                  return metric ? (
+                    <div class="ledger-row">
+                      <div class="ledger-value">{metric.value}</div>
+                      <div class="ledger-main">
+                        <strong>{metric.label}</strong>
+                        <p>{metric.note}</p>
+                        <div class="ledger-meta">
+                          <span>{metric.attribution}</span>
+                          <span>来源定位：{metric.sourceRef}</span>
+                          {metric.snapshotDate && <span>记录时间：{metric.snapshotDate}</span>}
+                        </div>
+                      </div>
+                    </div>
+                  ) : null;
+                })}
+              </div>
+            </details>
+          ))}
+        </div>
+        <StarDivider compact />
+      </section>
+    </div>
+
+    <aside class="about-side" aria-label="关于我页内导航">
+      <nav>
+        <a href="#story">现在与过去</a>
+        <a href="#working-style">工作方式</a>
+        <a href="#skills">技能与工具</a>
+        <a href="#education">教育经历</a>
+        <a href="#credentials">证书与竞赛</a>
+        <a href="#interests">兴趣与特长</a>
+        <a href="#contact">联系与简历</a>
+        <a href="#data-notes">数据口径说明</a>
+      </nav>
+    </aside>
+  </div>
+</Layout>

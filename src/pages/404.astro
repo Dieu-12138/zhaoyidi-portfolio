@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { readPublishedStore } from '../lib/store';
+const store = readPublishedStore();
+---
+
+<Layout store={store} title="页面未找到｜赵一迪" description="这个页面不存在或尚未发布。" canonicalPath="/404" currentDirection="ai">
+  <section class="section not-found">
+    <div class="container">
+      <p class="eyebrow">404 · Not Found</p>
+      <h1>这页还没有被放到这里。</h1>
+      <p>可能是链接写错了，或者内容还没有发布。可以回到首页或作品档案继续看。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/">回到首页 <span aria-hidden="true">→</span></a>
+        <a class="btn btn-secondary" href="/work/">查看作品档案 <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+</Layout>

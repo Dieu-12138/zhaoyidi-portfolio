@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.local
+data/
+!data/.gitkeep
+*.log
+.env.*
+!.env.example
+docs/LOCAL_ADMIN_CREDENTIALS.md
+tests/_screens/
+.DS_Store

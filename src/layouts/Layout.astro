@@ -1,0 +1,256 @@
+---
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource/noto-serif-sc/500.css';
+import '@fontsource/noto-serif-sc/600.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import type { Store } from '../lib/types';
+import { getDirection } from '../lib/store';
+import { getResumeMedia } from '../lib/media-utils';
+
+interface Props {
+  store: Store;
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  currentDirection?: 'ai' | 'media' | 'teaching';
+  bodyClass?: string;
+}
+
+const {
+  store,
+  title,
+  description = store.site.home.heroIntro,
+  canonicalPath = Astro.url.pathname,
+  ogImage,
+  ogType = 'website',
+  currentDirection = 'ai',
+  bodyClass = '',
+} = Astro.props;
+
+const preview = Astro.url.searchParams.get('preview') === '1' && Boolean(Astro.locals.admin);
+const siteUrl = (process.env.SITE_URL || Astro.url.origin).replace(/\/+$/, '');
+const cleanPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+const canonicalUrl = new URL(cleanPath, `${siteUrl}/`).toString();
+const ogImageUrl = ogImage ? new URL(ogImage, `${siteUrl}/`).toString() : undefined;
+const direction = getDirection(store, currentDirection) || getDirection(store, 'ai');
+const resume = store.resumes.find((r) => r.id === direction?.resumeId);
+const resumeMedia = getResumeMedia(store, resume);
+const resumeHref = resumeMedia?.filePath ? `/media/${resumeMedia.filePath}` : `/resume/#${currentDirection}`;
+const resumeName = resumeMedia?.originalName || '简历';
+const pageTitle = title.includes('赵一迪') ? title : `${title}｜赵一迪`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="theme-color" content="#faf8f6" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {(preview || Astro.url.pathname.startsWith('/admin')) && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content={`${store.site.name} · 作品档案`} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    {preview && (
+      <div class="preview-ribbon">
+        <span>草稿预览 · 仅已登录管理员可见</span>
+        <a href="/admin">返回编辑台</a>
+      </div>
+    )}
+    <Header store={store} pathname={Astro.url.pathname} currentDirection={currentDirection} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer store={store} />
+
+    <dialog id="lightbox" class="lightbox" aria-label="图片查看器">
+      <div class="lightbox-inner">
+        <div class="lightbox-top">
+          <span class="lightbox-count" id="lightbox-count"></span>
+          <button type="button" class="icon-button lightbox-close" aria-label="关闭大图">×</button>
+        </div>
+        <div class="lightbox-stage"><img id="lightbox-image" alt="" /></div>
+        <div class="lightbox-caption" id="lightbox-caption"></div>
+        <button type="button" class="lightbox-nav lightbox-prev" aria-label="上一张">←</button>
+        <button type="button" class="lightbox-nav lightbox-next" aria-label="下一张">→</button>
+      </div>
+    </dialog>
+
+    <script>
+      // ---------- 移动端菜单 ----------
+      const menu = document.getElementById('mobile-menu') as HTMLDialogElement | null;
+      const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+      if (menu && toggle) {
+        toggle.addEventListener('click', () => menu.showModal());
+        menu.querySelector('.mobile-menu-close')?.addEventListener('click', () => menu.close());
+        menu.addEventListener('click', (event) => {
+          if (event.target === menu) menu.close();
+        });
+        menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.close()));
+      }
+
+      // ---------- 图片运行时失败：不留破图 ----------
+      document.addEventListener('error', (event) => {
+        const target = event.target as HTMLElement | null;
+        if (target instanceof HTMLImageElement && target.matches('img.media-img')) {
+          const wrap = target.closest('figure, .project-card-media, .evidence-item');
+          wrap?.classList.add('media-unavailable');
+        }
+      }, true);
+
+      // ---------- 灯箱 ----------
+      const lightbox = document.getElementById('lightbox') as HTMLDialogElement | null;
+      const lightboxImage = document.getElementById('lightbox-image') as HTMLImageElement | null;
+      const lightboxCaption = document.getElementById('lightbox-caption');
+      const lightboxCount = document.getElementById('lightbox-count');
+      let lightboxGroup = '';
+      let lightboxAnchors: HTMLAnchorElement[] = [];
+      let lightboxIndex = 0;
+      let lightboxTrigger: HTMLAnchorElement | null = null;
+
+      function renderLightbox() {
+        const anchor = lightboxAnchors[lightboxIndex];
+        if (!lightbox || !lightboxImage || !anchor) return;
+        lightboxImage.src = anchor.getAttribute('href') || '';
+        lightboxImage.alt = anchor.dataset.alt || anchor.dataset.caption || '';
+        if (lightboxCaption) lightboxCaption.textContent = anchor.dataset.caption || '';
+        if (lightboxCount) lightboxCount.textContent = `${String(lightboxIndex + 1).padStart(2, '0')} / ${String(lightboxAnchors.length).padStart(2, '0')}`;
+        const single = lightboxAnchors.length <= 1;
+        lightbox.querySelectorAll<HTMLButtonElement>('.lightbox-nav').forEach((b) => { b.hidden = single; });
+      }
+
+      function showLightbox(group: string, index: number) {
+        if (!lightbox || !lightboxImage) return;
+        lightboxGroup = group;
+        lightboxAnchors = Array.from(document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${group}"]`));
+        lightboxIndex = index;
+        lightboxTrigger = lightboxAnchors[index] || null;
+        renderLightbox();
+        lightbox.showModal();
+      }
+
+      document.querySelectorAll<HTMLAnchorElement>('a[data-lightbox]').forEach((anchor, index) => {
+        anchor.addEventListener('click', (event) => {
+          if (!lightbox || !lightboxImage) return;
+          const group = anchor.dataset.lightbox || 'gallery';
+          const anchors = Array.from(document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${group}"]`));
+          event.preventDefault();
+          showLightbox(group, Math.max(0, anchors.indexOf(anchor)));
+        });
+      });
+
+      lightbox?.querySelector('.lightbox-close')?.addEventListener('click', () => lightbox.close());
+      lightbox?.addEventListener('click', (event) => {
+        if (event.target === lightbox) lightbox.close();
+      });
+      lightbox?.addEventListener('close', () => {
+        lightboxTrigger?.focus();
+        lightboxTrigger = null;
+      });
+      lightbox?.querySelector('.lightbox-prev')?.addEventListener('click', () => {
+        lightboxIndex = (lightboxIndex - 1 + lightboxAnchors.length) % lightboxAnchors.length;
+        renderLightbox();
+      });
+      lightbox?.querySelector('.lightbox-next')?.addEventListener('click', () => {
+        lightboxIndex = (lightboxIndex + 1) % lightboxAnchors.length;
+        renderLightbox();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (!lightbox?.open) return;
+        if (event.key === 'ArrowLeft') {
+          lightboxIndex = (lightboxIndex - 1 + lightboxAnchors.length) % lightboxAnchors.length;
+          renderLightbox();
+        }
+        if (event.key === 'ArrowRight') {
+          lightboxIndex = (lightboxIndex + 1) % lightboxAnchors.length;
+          renderLightbox();
+        }
+      });
+      // ---------- 视频：点击后才挂载 ----------
+      document.querySelectorAll<HTMLElement>('[data-video-box]').forEach((box) => {
+        const trigger = box.querySelector<HTMLButtonElement>('[data-video-trigger]');
+        const stage = box.querySelector<HTMLElement>('[data-video-stage]');
+        const fallback = box.querySelector<HTMLElement>('[data-video-fallback]');
+        if (!trigger || !stage) return;
+        trigger.addEventListener('click', () => {
+          if (stage.dataset.loaded === 'true') {
+            const video = stage.querySelector('video');
+            if (video) {
+              if (video.paused) void video.play(); else video.pause();
+            }
+            return;
+          }
+          const src = trigger.dataset.src || '';
+          const type = trigger.dataset.type || 'video/mp4';
+          const poster = trigger.dataset.poster || '';
+          if (!src) return;
+          const video = document.createElement('video');
+          video.controls = true;
+          video.playsInline = true;
+          video.preload = 'metadata';
+          if (poster) video.poster = poster;
+          video.src = src;
+          video.setAttribute('aria-label', trigger.dataset.title || '项目演示视频');
+          video.addEventListener('error', () => {
+            stage.dataset.loaded = 'false';
+            stage.replaceChildren();
+            trigger.hidden = false;
+            if (fallback) fallback.hidden = false;
+          });
+          stage.replaceChildren(video);
+          stage.dataset.loaded = 'true';
+          trigger.hidden = true;
+          const below = box.querySelector<HTMLElement>('.video-facade-caption');
+          if (below) below.classList.add('is-below-video');
+          void video.play().catch(() => {});
+        });
+      });
+
+      // ---------- 外部演示：点击后才挂载 iframe ----------
+      document.querySelectorAll<HTMLButtonElement>('[data-embed-trigger]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const holder = button.closest<HTMLElement>('[data-embed-holder]');
+          if (!holder) return;
+          const src = button.dataset.embedSrc || '';
+          if (!src) return;
+          const iframe = document.createElement('iframe');
+          iframe.src = src;
+          iframe.title = button.dataset.embedTitle || '外部演示';
+          iframe.loading = 'lazy';
+          iframe.referrerPolicy = 'no-referrer';
+          iframe.setAttribute('allow', 'fullscreen');
+          iframe.style.width = '100%';
+          iframe.style.aspectRatio = button.dataset.embedRatio || '16 / 10';
+          iframe.style.border = '0';
+          const stage = holder.querySelector<HTMLElement>('[data-embed-stage]');
+          if (stage) {
+            stage.replaceChildren(iframe);
+            stage.hidden = false;
+          }
+          button.hidden = true;
+        });
+      });
+    </script>
+  </body>
+</html>

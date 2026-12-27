@@ -1,0 +1,72 @@
+---
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/noto-serif-sc/500.css';
+import '../../styles/global.css';
+import '../../admin/admin.css';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>后台登录｜赵一迪</title>
+  </head>
+  <body class="admin-body">
+    <main class="login-shell">
+      <div class="login-glow" aria-hidden="true"></div>
+      <a class="login-back" href="/">← 返回公开站点</a>
+      <section class="login-card" aria-labelledby="login-title">
+        <div class="login-star" aria-hidden="true">✦</div>
+        <p class="login-kicker">CONTENT STUDIO</p>
+        <h1 id="login-title">赵一迪 <span>内容后台</span></h1>
+        <p class="login-intro">只用于站点所有者编辑文字、上传素材与发布快照。登录后页面默认不进入搜索引擎。</p>
+        <form id="login-form" class="login-form" method="post" action="/api/admin/login">
+          <label>
+            <span>用户名</span>
+            <input id="login-username" name="username" type="text" autocomplete="username" required value="admin" />
+          </label>
+          <label>
+            <span>密码</span>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <p id="login-error" class="login-error" role="alert" hidden></p>
+          <button id="login-submit" type="submit" class="adm-button adm-button-primary login-submit">登录后台 <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="login-foot">初始用户名与密码在项目根目录的 <code>.env</code> 中；首次登录后可在「设置与说明」里修改密码。</p>
+      </section>
+      <span class="login-ornament" aria-hidden="true">✦</span>
+    </main>
+    <script>
+      const form = document.getElementById('login-form') as HTMLFormElement | null;
+      const error = document.getElementById('login-error');
+      const submit = document.getElementById('login-submit') as HTMLButtonElement | null;
+      form?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!error || !submit) return;
+        error.hidden = true;
+        submit.disabled = true;
+        submit.textContent = '正在验证…';
+        const data = new FormData(form);
+        try {
+          const response = await fetch('/api/admin/login', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ username: data.get('username'), password: data.get('password') }),
+          });
+          const body = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(body.error || '登录失败');
+          window.location.href = '/admin';
+        } catch (err) {
+          error.textContent = (err as Error).message || '登录失败，请稍后重试。';
+          error.hidden = false;
+          submit.disabled = false;
+          submit.textContent = '登录后台 →';
+        }
+      });
+    </script>
+  </body>
+</html>

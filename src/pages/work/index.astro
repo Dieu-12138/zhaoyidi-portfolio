@@ -1,0 +1,105 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { readDraftStore, readPublishedStore, sortedProjectsByWork } from '../../lib/store';
+import { WORK_CATEGORIES } from '../../lib/types';
+
+const preview = Astro.url.searchParams.get('preview') === '1' && Boolean(Astro.locals.admin);
+const store = preview ? readDraftStore() : readPublishedStore();
+const projects = sortedProjectsByWork(store);
+const categories = WORK_CATEGORIES.filter((cat) => projects.some((p) => p.categories.includes(cat.id)));
+const requested = Astro.url.searchParams.get('field') || 'all';
+const initialFilter = categories.some((c) => c.id === requested) ? requested : 'all';
+---
+
+<Layout
+  store={store}
+  title="作品档案｜赵一迪"
+  description="赵一迪的作品档案：DSH 本地插件、明穴智疗 AR 交互、FitETF 数据工程、Hello Kitty 易混词库与桌面边缘泛光插件。"
+  canonicalPath="/work/"
+  currentDirection="ai"
+  bodyClass="page-work"
+>
+  <section class="page-hero">
+    <div class="container page-hero-inner">
+      <div>
+        <p class="eyebrow">Work Archive</p>
+        <h1>作品档案</h1>
+        <p class="page-lede">当前公开的是第一阶段的 AI 方向项目。每一项都通向完整的背景、关键动作、证据、结果口径与边界。</p>
+      </div>
+      <div class="page-hero-stamp" aria-hidden="true">
+        <span>01</span>
+        <strong>AI</strong>
+        <small>PHASE</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="section work-section" aria-label="作品列表">
+    <div class="container">
+      <div class="work-toolbar">
+        <div class="filter-pills" role="group" aria-label="按分类筛选作品">
+          <button class="filter-pill" type="button" data-filter="all" aria-pressed={initialFilter === 'all'}>全部 <span>{projects.length}</span></button>
+          {categories.map((category) => (
+            <button
+              class="filter-pill"
+              type="button"
+              data-filter={category.id}
+              aria-pressed={initialFilter === category.id}
+            >
+              {category.label} <span>{projects.filter((p) => p.categories.includes(category.id)).length}</span>
+            </button>
+          ))}
+        </div>
+        <p class="work-count" aria-live="polite"><span id="visible-count">{projects.length}</span> 个项目</p>
+      </div>
+
+      <div class="project-grid project-grid-work" id="work-grid" data-initial-filter={initialFilter}>
+        {projects.map((project) => (
+          <div class="work-item" data-categories={project.categories.join(' ')}>
+            <ProjectCard project={project} store={store} variant="grid" />
+          </div>
+        ))}
+      </div>
+      {projects.length === 0 && <div class="empty-state">还没有已发布的作品。请先到后台创建并发布项目。</div>}
+      <div class="empty-state" id="work-empty" hidden>
+        <p>这个分类下还没有已发布作品。</p>
+        <button type="button" class="btn btn-secondary btn-small" data-filter-reset>查看全部</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const grid = document.getElementById('work-grid');
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const items = Array.from(document.querySelectorAll<HTMLElement>('.work-item'));
+    const count = document.getElementById('visible-count');
+    const empty = document.getElementById('work-empty');
+
+    function applyFilter(filter: string, updateUrl = true) {
+      let visible = 0;
+      items.forEach((item) => {
+        const cats = (item.dataset.categories || '').split(/\s+/);
+        const show = filter === 'all' || cats.includes(filter);
+        item.hidden = !show;
+        if (show) visible += 1;
+      });
+      buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === filter)));
+      if (count) count.textContent = String(visible);
+      if (empty) empty.hidden = visible !== 0;
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        if (filter === 'all') url.searchParams.delete('field');
+        else url.searchParams.set('field', filter);
+        window.history.replaceState({}, '', url);
+      }
+    }
+
+    if (grid) {
+      buttons.forEach((button) => button.addEventListener('click', () => applyFilter(button.dataset.filter || 'all')));
+      document.querySelector('[data-filter-reset]')?.addEventListener('click', () => applyFilter('all'));
+      const initial = grid.dataset.initialFilter || 'all';
+      if (initial !== 'all') applyFilter(initial, false);
+    }
+  </script>
+</Layout>

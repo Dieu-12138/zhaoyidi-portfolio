@@ -1,0 +1,36 @@
+---
+import type { Store } from '../lib/types';
+const { store } = Astro.props as { store: Store };
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand footer-logo" href="/" aria-label="返回首页">
+          <span class="brand-name">{store.site.name}</span>
+          <span class="brand-sub">{store.profile.latinName} · PORTFOLIO</span>
+        </a>
+        <p class="footer-intro">AI 应用开发、内容运营与教育实践的作品档案。<br />第一阶段的 AI 方向内容已上线。</p>
+      </div>
+      <div class="footer-col">
+        <p class="eyebrow">Index</p>
+        <a href="/work/">作品档案</a>
+        <a href="/ai/">AI 方向</a>
+        <a href="/experience/">实习与教学</a>
+        <a href="/about/">关于我</a>
+      </div>
+      <div class="footer-col">
+        <p class="eyebrow">Contact</p>
+        <a href={`mailto:${store.site.emailPublic}`}>{store.site.emailPublic}</a>
+        <a href="/resume/">三份方向简历</a>
+        <a href="/about/#data-notes">数据口径说明</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {year} {store.site.name}. All rights reserved.</span>
+      <span>公开联系方式仅邮箱；数据口径与归属以页面注记和数据口径说明为准。</span>
+    </div>
+  </div>
+</footer>

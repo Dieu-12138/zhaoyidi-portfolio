@@ -1,0 +1,60 @@
+---
+import type { DirectionKey, Project, Store } from '../lib/types';
+import { WORK_CATEGORIES } from '../lib/types';
+import { getMediaById, getMetric } from '../lib/store';
+import MediaImage from './MediaImage.astro';
+
+interface Props {
+  project: Project;
+  store: Store;
+  variant?: 'mosaic' | 'grid' | 'flagship' | 'compact';
+  from?: DirectionKey;
+}
+const { project, store, variant = 'grid', from } = Astro.props;
+const href = from ? `/work/${project.slug}/?from=${from}` : `/work/${project.slug}/`;
+const cover = getMediaById(store, project.coverMediaId);
+const metricLimit = variant === 'flagship' ? 3 : 2;
+const metrics = project.metricIds
+  .slice(0, metricLimit)
+  .map((id) => getMetric(store, id))
+  .filter((m): m is NonNullable<typeof m> => Boolean(m));
+const categoryLabel = WORK_CATEGORIES.find((c) => c.id === project.categories[0])?.label || '作品';
+const index = store.projects
+  .filter((p) => p.status === project.status)
+  .sort((a, b) => a.workOrder - b.workOrder)
+  .findIndex((p) => p.id === project.id) + 1;
+const displayIndex = String(Math.max(index, 1)).padStart(2, '0');
+---
+
+<article class:list={['project-card', `project-card-${variant}`]}>
+  <a class="project-card-link" href={href} aria-label={`查看项目：${project.title}`}></a>
+  <div class="project-card-head">
+    <span class="project-index">{displayIndex} <span aria-hidden="true">✦</span> {categoryLabel}</span>
+    <span class="project-card-arrow" aria-hidden="true">↗</span>
+  </div>
+  {cover && cover.status === 'ready' && cover.kind === 'image' && (
+    <div class="project-card-media">
+      <MediaImage media={cover} alt={cover.alt || `${project.title} 封面`} sizes="(min-width: 1024px) 600px, 100vw" />
+    </div>
+  )}
+  <div class="project-card-body">
+    <div class="project-card-tags">
+      {project.tags.slice(0, variant === 'flagship' ? 3 : 2).map((tag) => <span class="tag">{tag}</span>)}
+    </div>
+    <h3 class="project-card-title">{project.title}</h3>
+    <p class="project-card-liner">{project.oneLiner}</p>
+    <p class="project-card-meta">{project.role}<span aria-hidden="true">·</span>{project.date.display}</p>
+    {metrics.length > 0 && (
+      <div class="card-metrics">
+        {metrics.map((metric) => (
+          <div class="card-metric">
+            <span class:list={['card-metric-value', { 'is-long': metric.value.length > 9 }]}>{metric.value}</span>
+            <span class="card-metric-label">{metric.label}</span>
+            <span class="card-metric-summary">{metric.summary}</span>
+          </div>
+        ))}
+      </div>
+    )}
+    <span class="project-card-more">看完整行动与证据 <span aria-hidden="true">→</span></span>
+  </div>
+</article>

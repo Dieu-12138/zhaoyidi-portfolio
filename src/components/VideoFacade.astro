@@ -1,0 +1,68 @@
+---
+import type { Store, VideoItem } from '../lib/types';
+import { getMediaById } from '../lib/store';
+import { imageUrl, mediaFileUrl } from '../lib/media-utils';
+import MediaImage from './MediaImage.astro';
+
+interface Props {
+  video: VideoItem;
+  store: Store;
+}
+const { video, store } = Astro.props;
+const uploaded = video.sourceType === 'media' ? getMediaById(store, video.mediaId) : undefined;
+const directUrl = video.sourceType === 'url' && video.url && /\.(mp4|webm)(\?|#|$)/i.test(video.url);
+const directType = directUrl ? (/\.webm(\?|#|$)/i.test(video.url || '') ? 'video/webm' : 'video/mp4') : '';
+const poster = getMediaById(store, video.posterMediaId);
+const src = video.sourceType === 'media' ? mediaFileUrl(uploaded) : directUrl ? video.url || '' : '';
+const type = video.sourceType === 'media' ? uploaded?.mime || 'video/mp4' : directType;
+const showFacade = Boolean(src);
+---
+
+{uploaded && uploaded.status !== 'ready' ? null : showFacade ? (
+  <figure class="video-card" data-video-box>
+    <div class="video-frame">
+      <div class="video-stage" data-video-stage></div>
+      <div class="video-fallback" data-video-fallback hidden>
+        <strong>视频加载失败</strong>
+        <span>{video.caption || '请稍后重试，或使用下方的说明文字。'}</span>
+      </div>
+      <button
+        class="video-facade"
+        type="button"
+        data-video-trigger
+        data-src={src}
+        data-type={type}
+        data-poster={poster ? imageUrl(poster, 1600) : ''}
+        data-title={video.title || '项目演示视频'}
+        aria-label={`播放视频：${video.title || video.caption}`}
+      >
+        {poster && poster.status === 'ready' && poster.kind === 'image' ? (
+          <MediaImage media={poster} alt="" sizes="(min-width: 1024px) 760px, 100vw" />
+        ) : (
+          <span class="video-facade-texture" aria-hidden="true"></span>
+        )}
+        <span class="video-play" aria-hidden="true">▶</span>
+        <span class="video-facade-label">
+          <span>{video.title || '播放视频'}</span>
+          {video.durationLabel && <small>{video.durationLabel}</small>}
+        </span>
+      </button>
+    </div>
+    <figcaption class="video-facade-caption">
+      {video.title && <strong>{video.title}</strong>}
+      {video.caption && <span>{video.caption}</span>}
+    </figcaption>
+  </figure>
+) : video.url ? (
+  <figure class="video-card video-link-card">
+    <div class="video-link-body">
+      <span class="video-link-icon" aria-hidden="true">▶</span>
+      <div>
+        {video.title && <strong>{video.title}</strong>}
+        {video.caption && <p>{video.caption}</p>}
+        {video.durationLabel && <small>{video.durationLabel}</small>}
+      </div>
+      <a class="btn btn-secondary btn-small" href={video.url} target="_blank" rel="noopener noreferrer">在新窗口观看 <span aria-hidden="true">↗</span></a>
+    </div>
+  </figure>
+) : null}

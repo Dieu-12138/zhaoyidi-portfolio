@@ -1,0 +1,75 @@
+---
+import type { Block, Store } from '../lib/types';
+import { getMediaById, getMetric } from '../lib/store';
+import { largestVariant } from '../lib/media-utils';
+import { sanitizeRichHtml } from '../lib/sanitize';
+import MediaImage from './MediaImage.astro';
+import Gallery from './Gallery.astro';
+import VideoFacade from './VideoFacade.astro';
+
+interface Props {
+  blocks: Block[];
+  store: Store;
+  projectId: string;
+}
+const { blocks, store, projectId } = Astro.props;
+---
+
+{blocks.length > 0 && (
+  <div class="story-blocks">
+    {blocks.map((block) => {
+      if (block.type === 'richText') {
+        return <div class="rich story-rich" set:html={sanitizeRichHtml(block.html)} />;
+      }
+      if (block.type === 'image') {
+        const media = getMediaById(store, block.mediaId);
+        const full = largestVariant(media, 'webp');
+        if (!media || media.status !== 'ready' || media.kind !== 'image' || !full || !block.caption) return null;
+        return (
+          <figure class="evidence-item block-single-image">
+            <a
+              class="evidence-link"
+              href={`/media/${full.path}`}
+              data-lightbox={`block-${projectId}-${block.id}`}
+              data-caption={block.caption}
+              data-alt={block.alt || block.caption}
+              aria-label={`查看大图：${block.caption}`}
+            >
+              <MediaImage media={media} alt={block.alt || ''} sizes="(min-width: 1024px) 760px, 100vw" />
+              <span class="evidence-zoom" aria-hidden="true">↗</span>
+            </a>
+            <figcaption>{block.caption}</figcaption>
+          </figure>
+        );
+      }
+      if (block.type === 'gallery') {
+        return <Gallery items={block.items} store={store} group={`block-${projectId}-${block.id}`} />;
+      }
+      if (block.type === 'video') {
+        return <VideoFacade video={block.video} store={store} />;
+      }
+      if (block.type === 'quote') {
+        return (
+          <blockquote class="story-quote">
+            <p>“{block.text}”</p>
+            {block.attribution && <footer>— {block.attribution}</footer>}
+          </blockquote>
+        );
+      }
+      if (block.type === 'stat') {
+        const metric = getMetric(store, block.metricId);
+        if (!metric) return null;
+        return (
+          <div class="block-stat glass-card">
+            <span class="block-stat-value">{metric.value}</span>
+            <div>
+              <strong>{metric.label}</strong>
+              <p>{metric.summary}</p>
+            </div>
+          </div>
+        );
+      }
+      return null;
+    })}
+  </div>
+)}

@@ -1,0 +1,251 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import MetricCard from '../../components/MetricCard.astro';
+import Gallery from '../../components/Gallery.astro';
+import StarDivider from '../../components/StarDivider.astro';
+import { getMediaById, getMetric, readDraftStore, readPublishedStore } from '../../lib/store';
+import { largestVariant } from '../../lib/media-utils';
+import { sanitizeRichHtml } from '../../lib/sanitize';
+import { DIRECTION_LABELS } from '../../lib/types';
+
+const preview = Astro.url.searchParams.get('preview') === '1' && Boolean(Astro.locals.admin);
+const store = preview ? readDraftStore() : readPublishedStore();
+const experiences = store.experiences;
+const caseLabels = ['内容运营实习', '教学经历'];
+const expActions = experiences.map((exp) =>
+  exp.actions.map((action) => {
+    const media = getMediaById(store, action.mediaId);
+    const full = media ? largestVariant(media, 'webp') : undefined;
+    return { ...action, media, full };
+  }),
+);
+const experienceViews = experiences.map((exp, expIndex) => {
+  const expMetrics = exp.metricIds
+    .slice(0, 3)
+    .map((id) => getMetric(store, id))
+    .filter((m): m is NonNullable<typeof m> => Boolean(m));
+  const usableGallery = exp.gallery.filter((item) => {
+    const media = getMediaById(store, item.mediaId);
+    return Boolean(media && media.status === 'ready' && media.kind === 'image');
+  });
+  return { exp, expIndex, expMetrics, usableGallery, actions: expActions[expIndex] };
+});
+---
+
+<Layout
+  store={store}
+  title="实习与教学经历｜赵一迪"
+  description="上海厚载教育实习与从高中毕业起持续的家教经历：从内容选题、私域承接，到英语案例和四项原始教学结果。"
+  canonicalPath="/experience/"
+  currentDirection="ai"
+  bodyClass="page-experience"
+>
+  <section class="page-hero">
+    <div class="container page-hero-inner">
+      <div>
+        <p class="eyebrow">Experience Archive</p>
+        <h1>把内容做成链路，把学习拆成小任务。</h1>
+        <p class="page-lede">两段经历：一段来自教育公司的内容运营实习，一段从高中毕业起持续的家教与暑期班课。</p>
+      </div>
+      <div class="page-hero-stamp" aria-hidden="true">
+        <span>02</span>
+        <strong>Work</strong>
+        <small>IN PRACTICE</small>
+      </div>
+    </div>
+    <div class="container">
+      <nav class="anchor-pills" aria-label="经历页内导航">
+        {experiences.map((exp, index) => (
+          <a class="filter-pill" href={`#${exp.slug}`}><span>0{index + 1}</span> {index === 0 ? '厚载教育实习' : '教学经历'}</a>
+        ))}
+        <a class="filter-pill" href="/resume/#teaching">教学方向简历 <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </section>
+
+  <div class="experience-list container">
+    {experienceViews.map(({ exp, expIndex, expMetrics, usableGallery, actions }) => {
+      return (
+        <article class="experience-case" id={exp.slug}>
+          <header class="experience-head">
+            <div>
+              <p class="eyebrow">Case {String(expIndex + 1).padStart(2, '0')} · {caseLabels[expIndex] || '经历'}</p>
+              <h2>{exp.org}</h2>
+              <p class="experience-role">{exp.role} <span aria-hidden="true">·</span> {exp.date.display}</p>
+            </div>
+            <div class="experience-head-side">
+              <div class="tag-cloud">{exp.tools.map((tool) => <span class="tag">{tool}</span>)}</div>
+              <div class="tag-cloud">{exp.directions.map((d) => <span class="tag tag-soft">{DIRECTION_LABELS[d]}</span>)}</div>
+            </div>
+          </header>
+
+          <div class="experience-layout">
+            <section class="exp-section">
+              <div class="story-section-heading">
+                <p class="eyebrow">Context</p>
+                <h3>背景与任务</h3>
+              </div>
+              <div class="exp-context-grid">
+                <div class="background-main"><h4>背景</h4><p>{exp.background}</p></div>
+                <div class="background-note"><h4>我的任务</h4><p>{exp.tasks}</p></div>
+              </div>
+            </section>
+
+            <section class="exp-section">
+              <div class="story-section-heading">
+                <p class="eyebrow">Actions</p>
+                <h3>具体动作</h3>
+              </div>
+              <ol class="action-list">
+                {actions.map((action, index) => (
+                  <li class="action-card">
+                    <div class="action-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
+                    <div class="action-body">
+                      <h4>{action.title}</h4>
+                      <p>{action.text}</p>
+                      {action.media && action.media.status === 'ready' && action.media.kind === 'image' && action.full && (
+                        <figure class="action-media">
+                          <a
+                            class="evidence-link"
+                            href={`/media/${action.full.path}`}
+                            data-lightbox={`exp-action-${exp.id}-${action.id}`}
+                            data-caption={action.media.caption || action.title}
+                            data-alt={action.media.alt || action.title}
+                            aria-label={`查看大图：${action.media.caption || action.title}`}
+                          >
+                            <picture>
+                              {action.media.avif?.length && <source type="image/avif" srcset={action.media.avif.map((v) => `/media/${v.path} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 700px, 100vw" />}
+                              <source type="image/webp" srcset={action.media.webp?.map((v) => `/media/${v.path} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 700px, 100vw" />
+                              <img class="media-img" src={`/media/${action.full.path}`} alt={action.media.alt || ''} width={action.full.width} height={action.full.height} loading="lazy" decoding="async" />
+                            </picture>
+                            <span class="evidence-zoom" aria-hidden="true">↗</span>
+                          </a>
+                          <figcaption>{action.media.caption || action.title}</figcaption>
+                        </figure>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <section class="exp-section">
+              <div class="story-section-heading">
+                <p class="eyebrow">Results</p>
+                <h3>{expIndex === 0 ? '代表结果' : '关键结果'}</h3>
+              </div>
+              {expMetrics.length > 0 && (
+                <div class="metric-grid metric-grid-detail">
+                  {expMetrics.map((metric) => <MetricCard metric={metric} variant="detail" />)}
+                </div>
+              )}
+              {expIndex === 0 && exp.metricIds.length > 3 && (
+                <details class="more-metrics">
+                  <summary>展开其余结果与口径</summary>
+                  <div class="result-ledger">
+                    {exp.metricIds.slice(3).map((id) => {
+                      const metric = getMetric(store, id);
+                      return metric ? (
+                        <div class="ledger-row">
+                          <div class="ledger-value">{metric.value}</div>
+                          <div class="ledger-main"><strong>{metric.label}</strong><p>{metric.note}</p><span class="ledger-attr">{metric.attribution}</span></div>
+                        </div>
+                      ) : null;
+                    })}
+                  </div>
+                </details>
+              )}
+            </section>
+
+            {exp.cases.length > 0 && (
+              <section class="exp-section teaching-cases">
+                <div class="story-section-heading">
+                  <p class="eyebrow">Teaching Cases</p>
+                  <h3>原始提分结果与教学动作</h3>
+                  <p class="story-section-lede">不同满分制、不同测评条件分开记录，不计算四项均值或统一提分率。</p>
+                </div>
+                <div class="case-grid">
+                  {exp.cases.map((item) => {
+                    const metric = getMetric(store, item.metricId);
+                    if (!metric) return null;
+                    return (
+                      <article class:list={['teaching-case', { 'teaching-case-featured': item.id === 'case-teach-english' }]}>
+                        <div class="teaching-case-head">
+                          <div>
+                            <span class="teaching-case-subject">{item.subject} · {item.setting}</span>
+                            <h4>{item.title}</h4>
+                          </div>
+                          <div class="teaching-case-score">
+                            <strong>{metric.value}</strong>
+                            <span>{metric.label}</span>
+                          </div>
+                        </div>
+                        {item.context && <p>{item.context}</p>}
+                        {item.process && <div class="rich case-process" set:html={sanitizeRichHtml(item.process)} />}
+                        <p class="case-source">{metric.note}</p>
+                        <p class="case-source case-source-note">来源：{item.sourceNote}</p>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            {usableGallery.length > 0 && (
+              <section class="exp-section">
+                <div class="story-section-heading">
+                  <p class="eyebrow">Evidence</p>
+                  <h3>代表产出</h3>
+                </div>
+                <Gallery items={exp.gallery} store={store} group={`experience-${exp.id}`} />
+              </section>
+            )}
+
+            <section class="exp-section">
+              <div class="story-section-heading">
+                <p class="eyebrow">Output</p>
+                <h3>代表产出</h3>
+              </div>
+              <p class="story-lede">{exp.outputs}</p>
+            </section>
+
+            <section class="exp-section">
+              <div class="boundary-grid">
+                <div class="boundary-card">
+                  <p class="eyebrow">My Part</p>
+                  <h3>个人贡献</h3>
+                  <p>{exp.personalContribution}</p>
+                </div>
+                <div class="boundary-card boundary-team">
+                  <p class="eyebrow">Scope</p>
+                  <h3>边界与口径</h3>
+                  <p>{exp.teamBoundary}</p>
+                </div>
+              </div>
+              <div class="review-card exp-limitation">
+                <h3>限制与说明</h3>
+                <p>{exp.limitations}</p>
+              </div>
+            </section>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <section class="section section-tight">
+    <div class="container">
+      <div class="contact-panel">
+        <div>
+          <p class="eyebrow">Next</p>
+          <h2>想看和岗位更相关的完整材料？</h2>
+          <p>教学方向简历包含教学经历、原始提分结果与学科功底；也可以直接查看 AI 方向作品。</p>
+        </div>
+        <div class="contact-actions">
+          <a class="btn btn-primary" href="/resume/#teaching">查看教学方向简历 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-secondary" href="/ai/">查看 AI 方向作品 <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

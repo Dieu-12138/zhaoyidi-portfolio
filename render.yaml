@@ -1,0 +1,40 @@
+# Render Blueprint：一键创建公开 HTTPS Web 服务 + 1GB 持久磁盘。
+# 持久磁盘需要 Render 的付费实例类型（Starter 及以上）；免费实例没有持久磁盘，
+# 不适合本项目的后台上传与内容保存。
+services:
+  - type: web
+    name: zhaoyidi-portfolio
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    region: singapore
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 4321
+      - key: DATA_DIR
+        value: /data
+      - key: ADMIN_USERNAME
+        value: admin
+      # Render 会自动生成强随机初始密码；在服务 Environment 页查看。
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      # 部署完成后把 Render 分配的 https://…onrender.com 地址（或自定义域名）填到这里。
+      - key: SITE_URL
+        sync: false
+      - key: MAX_IMAGE_MB
+        value: 20
+      - key: MAX_VIDEO_MB
+        value: 100
+      - key: MAX_PDF_MB
+        value: 10
+    disk:
+      name: portfolio-data
+      mountPath: /data
+      sizeGB: 1

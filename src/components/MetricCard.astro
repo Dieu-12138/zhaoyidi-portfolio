@@ -1,0 +1,25 @@
+---
+import type { Metric } from '../lib/types';
+interface Props {
+  metric: Metric;
+  variant?: 'hero' | 'detail';
+}
+const { metric, variant = 'detail' } = Astro.props;
+const longValue = metric.value.length > 9;
+---
+
+<div class:list={['metric-card', `metric-card-${variant}`]}>
+  <p class:list={['metric-value', { 'is-long': longValue }]}>{metric.value}</p>
+  <p class="metric-label">{metric.label}</p>
+  {variant === 'detail' ? (
+    <>
+      <p class="metric-note">{metric.note}</p>
+      <p class="metric-attr">{metric.attribution}</p>
+    </>
+  ) : (
+    <>
+      <p class="metric-summary">{metric.summary}</p>
+      <p class="metric-attr">{metric.attribution}</p>
+    </>
+  )}
+</div>

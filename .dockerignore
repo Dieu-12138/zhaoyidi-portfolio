@@ -1,0 +1,13 @@
+node_modules
+dist
+.astro
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+data
+tests
+docs
+*.log
+.DS_Store

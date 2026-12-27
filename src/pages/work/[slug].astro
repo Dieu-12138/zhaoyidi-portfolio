@@ -1,0 +1,45 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProjectDetail from '../../components/ProjectDetail.astro';
+import { readDraftStore, readPublishedStore } from '../../lib/store';
+import type { DirectionKey } from '../../lib/types';
+
+const preview = Astro.url.searchParams.get('preview') === '1' && Boolean(Astro.locals.admin);
+let store;
+try {
+  store = preview ? readDraftStore() : readPublishedStore();
+} catch {
+  store = readPublishedStore();
+}
+const slug = Astro.params.slug || '';
+const project = store.projects.find((item) => item.slug === slug);
+if (!project) Astro.response.status = 404;
+
+const requestedFrom = Astro.url.searchParams.get('from');
+const fromDirection: DirectionKey | null =
+  requestedFrom === 'ai' || requestedFrom === 'media' || requestedFrom === 'teaching'
+    ? project?.placements.some((p) => p.direction === requestedFrom) ? requestedFrom : null
+    : null;
+
+---
+
+{project ? (
+  <ProjectDetail project={project} store={store} fromDirection={fromDirection} />
+) : (
+  <Layout
+    store={store}
+    title="项目未找到｜赵一迪"
+    description="这个项目链接暂时没有对应的已发布内容。"
+    canonicalPath="/work/"
+    currentDirection="ai"
+  >
+    <section class="section not-found">
+      <div class="container">
+        <p class="eyebrow">404 · Not Found</p>
+        <h1>这个项目还没有公开版本。</h1>
+        <p>链接可能暂时指向草稿，或项目尚未发布。可以先回到作品档案。</p>
+        <a class="btn btn-primary" href="/work/">查看全部作品 <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </Layout>
+)}
