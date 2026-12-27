@@ -12,7 +12,7 @@ import { DIRECTION_LABELS } from '../../lib/types';
 const preview = Astro.url.searchParams.get('preview') === '1' && Boolean(Astro.locals.admin);
 const store = preview ? readDraftStore() : readPublishedStore();
 const experiences = store.experiences;
-const caseLabels = ['内容运营实习', '教学经历'];
+const caseLabels = ['AI 应用开发实习', '教学经历'];
 const expActions = experiences.map((exp) =>
   exp.actions.map((action) => {
     const media = getMediaById(store, action.mediaId);
@@ -40,8 +40,8 @@ const heroMedia = heroMediaCandidate && heroMediaCandidate.status === 'ready' &&
 
 <Layout
   store={store}
-  title="实习与教学经历｜赵一迪"
-  description="上海厚载教育实习与从高中毕业起持续的家教经历：从内容选题、私域承接，到英语案例和四项原始教学结果。"
+  title="AI 实习与教学经历｜赵一迪"
+  description="上海厚载 AI 应用开发实习：独立开发「Hello Kitty 易混词库」；以及从高中毕业起持续的家教与教学经历。"
   canonicalPath="/experience/"
   currentDirection="ai"
   bodyClass="page-experience"
@@ -69,7 +69,7 @@ const heroMedia = heroMediaCandidate && heroMediaCandidate.status === 'ready' &&
     <div class="container">
       <nav class="anchor-pills" aria-label="经历页内导航">
         {experiences.map((exp, index) => (
-          <a class="filter-pill" href={`#${exp.slug}`}><span>0{index + 1}</span> {index === 0 ? '厚载教育实习' : '教学经历'}</a>
+          <a class="filter-pill" href={`#${exp.slug}`}><span>0{index + 1}</span> {index === 0 ? '厚载 AI 实习' : '教学经历'}</a>
         ))}
       </nav>
     </div>
@@ -250,12 +250,11 @@ const heroMedia = heroMediaCandidate && heroMediaCandidate.status === 'ready' &&
       <div class="contact-panel">
         <div>
           <p class="eyebrow">Next</p>
-          <h2>想继续看我的完整作品与简历？</h2>
-          <p>可以继续查看代表作品，或直接进入简历页选择对应方向的材料。</p>
+          <h2>想继续看我的完整作品与运营成果？</h2>
         </div>
         <div class="contact-actions">
           <a class="btn btn-primary" href="/work/">查看代表作品 <span aria-hidden="true">→</span></a>
-          <a class="btn btn-secondary" href="/resume/">查看简历 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-secondary" href="/account/">查看运营成果 <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </div>

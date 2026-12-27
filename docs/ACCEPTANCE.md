@@ -1,4 +1,4 @@
-# 验收清单与结果
+﻿# 验收清单与结果
 
 验收日期：2026-12-27。环境：Windows、Node 24.22.3、Astro 5.18.2、真实 Microsoft Edge（Playwright Core 无头驱动）；移动端为 360/390/768 宽视口仿真，不是真机。
 
@@ -65,7 +65,7 @@
 
 ## 2.1 GitHub Pages 静态版验收
 
-- 导出命令：`npm run pages:export`；自检结果：13 个公开页面 + 404、3 份 PDF、261 个样式/字体/图片/视频资源，输出到 `dist-pages/`，未包含 `admin/`、`api/`、草稿或本地地址。
+- 导出命令：`npm run pages:export`；自检结果：13 个公开页面 + 404、3 份 PDF、267 个样式/字体/图片/视频资源，输出到 `dist-pages/`，未包含 `admin/`、`api/`、草稿或本地地址。
 - 静态预览地址：`http://127.0.0.1:4173/zhaoyidi-portfolio/`（`npm run pages:preview`），模拟 GitHub Pages 项目子路径。
 - 真实 Edge 检查：78 次页面检查全部通过；所有实际图片加载成功；所有 CSS/字体/氛围图请求成功；移动菜单 Esc 与焦点；筛选 `?field=data` 刷新保留；项目目录高亮；16 个站内链接全部 200；三份静态 PDF 各自正确并返回 `%PDF-`；robots/sitemap 指向 `https://dieu-12138.github.io/zhaoyidi-portfolio/`；不存在 `/admin`（404）。
 - `canonical` 已修复为保留 `SITE_URL` 的子路径；`srcset`、图组/灯箱 `href`、视频 `data-src`/`data-poster` 和媒体库文件复制均在导出脚本中处理。
