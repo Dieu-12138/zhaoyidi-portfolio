@@ -15,11 +15,13 @@ const featured = store.projects
   .filter((p) => p.featuredOnHome)
   .sort((a, b) => (a.featuredOnHome?.order || 999) - (b.featuredOnHome?.order || 999))
   .slice(0, 4);
-const resumeLinks = directions.map((direction) => {
-  const resume = store.resumes.find((r) => r.id === direction.resumeId);
-  const media = getResumeMedia(store, resume);
-  return { direction, resume, media };
-});
+const resumeLinks = directions
+  .filter((direction) => direction.id !== 'teaching')
+  .map((direction) => {
+    const resume = store.resumes.find((r) => r.id === direction.resumeId);
+    const media = getResumeMedia(store, resume);
+    return { direction, resume, media };
+  });
 const accountTeasers = ACCOUNT_OPERATIONS.map((account) => ({
   ...account,
   metric: getMetric(store, account.headlineMetricId),
@@ -137,11 +139,10 @@ const description = `${home.heroIntro} 作品包括 DSH 本地插件、AR 穴位
       <div class="closing-panel" id="resumes">
         <div class="closing-copy">
           <p class="eyebrow">Resume Lane</p>
-          <h2>带着方向来，直接取对应简历。</h2>
-          <p>{home.closingNote}</p>
+          <h2>想为自己争取一份机会，请看看我的简历吧~</h2>
           <a class="text-link" href={home.closingLinkHref}>{home.closingLinkLabel}</a>
         </div>
-        <div class="resume-quicklinks" aria-label="三份方向简历快捷入口">
+        <div class="resume-quicklinks" aria-label="简历快捷入口">
           {resumeLinks.map(({ direction, media }) => (
             <a class="resume-quicklink" href={`/resume/#${direction.id}`}>
               <span class="resume-quicklink-label">{DIRECTION_LABELS[direction.id]}</span>

@@ -63,6 +63,15 @@ for (const width of widths) {
         const allAccountLink = page.locator('.account-section .section-heading a');
         assert.equal((await allAccountLink.innerText()).replace(/\s+/g, ' ').trim(), '查看全部账号运营数据 →');
         assert.equal(await allAccountLink.getAttribute('href'), '/zhaoyidi-portfolio/account/');
+        const closingPanel = page.locator('.closing-panel');
+        assert.equal((await closingPanel.locator('h2').innerText()).trim(), '想为自己争取一份机会，请看看我的简历吧~');
+        assert.equal(await closingPanel.locator('.closing-copy p:not(.eyebrow)').count(), 0, '首页简历区说明段应已删除');
+        assert.equal((await closingPanel.innerText()).includes('这里是第一阶段的 AI 方向作品档案'), false);
+        const closingLink = closingPanel.locator('.closing-copy .text-link');
+        assert.equal((await closingLink.innerText()).trim(), '查看实习经历 →');
+        assert.equal(await closingLink.getAttribute('href'), '/zhaoyidi-portfolio/experience/');
+        assert.equal(await closingPanel.locator('.resume-quicklink').count(), 2, '首页简历区应只保留两份方向简历');
+        assert.equal((await closingPanel.locator('.resume-quicklinks').innerText()).includes('初高中数学与教育'), false);
       }
     }
     checks += 1;

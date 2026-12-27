@@ -44,9 +44,6 @@ export default function HomeEditor({ store, update }: Props) {
           <Field label="首页中间引语" full>
             <TextArea rows={2} value={home.closingQuote} onChange={(event) => update((draft) => { draft.site.home.closingQuote = event.target.value; })} />
           </Field>
-          <Field label="简历区说明" full>
-            <TextArea rows={2} value={home.closingNote} onChange={(event) => update((draft) => { draft.site.home.closingNote = event.target.value; })} />
-          </Field>
           <Field label="简历旁文字链接">
             <TextInput value={home.closingLinkLabel} onChange={(event) => update((draft) => { draft.site.home.closingLinkLabel = event.target.value; })} />
           </Field>

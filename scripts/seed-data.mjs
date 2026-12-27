@@ -998,9 +998,9 @@ export function buildSeed() {
         featuredTitle: '代表作品',
         directionsTitle: '三个方向，不同的证据。',
         closingQuote: '把动作、结果和边界都写清楚，比把一句话写得更漂亮更重要。',
-        closingNote: '这里是第一阶段的 AI 方向作品档案；内容与教育方向的完整作品页将在后续补齐，简历与教学经历已可查看。',
-        closingLinkLabel: '查看教学经历 →',
-        closingLinkHref: '/experience/#teaching',
+        closingNote: '',
+        closingLinkLabel: '查看实习经历 →',
+        closingLinkHref: '/experience/',
       },
     },
     profile: {
