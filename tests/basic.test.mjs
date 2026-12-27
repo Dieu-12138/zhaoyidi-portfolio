@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { buildSeed } from '../scripts/seed-data.mjs';
 import { validateStore } from '../src/lib/validate.ts';
 import { sanitizeRichHtml } from '../src/lib/sanitize.ts';
+import { ACCOUNT_OPERATIONS, accountAnchor } from '../src/lib/account-operations.ts';
 
 const seed = buildSeed();
 const text = JSON.stringify(seed);
@@ -35,6 +36,16 @@ test('所有引用都指向已登记的指标', () => {
   for (const exp of seed.experiences) {
     assert.ok(exp.metricIds.every((id) => ids.has(id)), exp.org);
     assert.ok(exp.cases.every((c) => ids.has(c.metricId)), exp.org);
+  }
+});
+
+test('账号运营页面的指标与区块引用完整', () => {
+  const ids = new Set(seed.metrics.map((m) => m.id));
+  for (const account of ACCOUNT_OPERATIONS) {
+    assert.ok(ids.has(account.headlineMetricId), `${account.id} headline metric`);
+    assert.ok(account.metricIds.length >= 3, account.id);
+    assert.ok(account.metricIds.every((id) => ids.has(id)), account.id);
+    assert.equal(accountAnchor(account.id), `account-${account.id}`);
   }
 });
 

@@ -1,0 +1,116 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import MetricCard from '../../components/MetricCard.astro';
+import { getMetric, readDraftStore, readPublishedStore } from '../../lib/store';
+import type { Metric } from '../../lib/types';
+import { ACCOUNT_OPERATIONS, accountAnchor } from '../../lib/account-operations';
+
+const preview = Astro.url.searchParams.get('preview') === '1' && Boolean(Astro.locals.admin);
+const store = preview ? readDraftStore() : readPublishedStore();
+const summaryMetricIds = ['m-matrix-views', 'm-account-samples', 'm-edu-like-view'];
+const summaryMetrics = summaryMetricIds
+  .map((id) => getMetric(store, id))
+  .filter((metric): metric is Metric => Boolean(metric));
+const reports = ACCOUNT_OPERATIONS.map((account) => ({
+  ...account,
+  metrics: account.metricIds
+    .map((id) => getMetric(store, id))
+    .filter((metric): metric is Metric => Boolean(metric)),
+}));
+const summaryNote = getMetric(store, 'm-matrix-views')?.note;
+---
+
+<Layout
+  store={store}
+  title="个人账号运营成果｜赵一迪"
+  description="赵一迪的个人账号运营成果：小红书教育号、兴趣号「酒酒酒」与抖音公开主页样本，记录浏览、点赞、赞比与内容观察。"
+  canonicalPath="/account/"
+  currentDirection="media"
+  bodyClass="page-account"
+>
+  <section class="page-hero account-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span aria-hidden="true">/</span><span>个人账号运营成果</span>
+      </nav>
+      <div class="page-hero-inner">
+        <div>
+          <p class="eyebrow">Account Operations</p>
+          <h1>个人账号运营成果</h1>
+          <p class="page-lede">小红书双号与抖音的公开主页样本：用浏览、点赞与赞比复盘选题和表达，也把每一个数字的口径与边界写清楚。</p>
+        </div>
+        <div class="page-hero-stamp" aria-hidden="true">
+          <span>03</span>
+          <strong>账号</strong>
+          <small>PUBLIC SAMPLES</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight account-summary-section" aria-label="账号运营关键数据">
+    <div class="container">
+      {summaryMetrics.length > 0 && (
+        <div class="metric-grid metric-grid-account-summary">
+          {summaryMetrics.map((metric) => <MetricCard metric={metric} variant="hero" />)}
+        </div>
+      )}
+      {summaryNote && (
+        <div class="account-callout glass-card">
+          <span class="account-callout-star" aria-hidden="true">✦</span>
+          <p><strong>合计口径：</strong>{summaryNote}</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section account-reports-section" aria-label="账号运营详细数据">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">By Account</p>
+          <h2>三个账号，分别看数据。</h2>
+        </div>
+        <p class="section-aside">从公开样本里找规律，也保留每一个口径限制。</p>
+      </div>
+      <div class="account-report-list">
+        {reports.map((report, index) => (
+          <article class="experience-case account-report" id={accountAnchor(report.id)}>
+            <header class="experience-head account-report-head">
+              <div>
+                <p class="eyebrow">Account 0{index + 1} · {report.platform}</p>
+                <h2>{report.title} · {report.handle}</h2>
+                <p class="experience-role">{report.role} <span aria-hidden="true">✦</span> {report.focus}</p>
+              </div>
+              <div class="experience-head-side">
+                <span class="account-report-index">0{index + 1} / 0{reports.length}</span>
+              </div>
+            </header>
+            <div class="experience-layout account-report-body">
+              <p class="account-report-intro">{report.intro}</p>
+              {report.metrics.length > 0 && (
+                <div class="metric-grid account-metric-grid">
+                  {report.metrics.map((metric) => <MetricCard metric={metric} variant="detail" />)}
+                </div>
+              )}
+              <div class="account-insight-grid">
+                <div class="context-card glass-card account-insight">
+                  <p class="eyebrow">Observation</p>
+                  <h3>样本观察</h3>
+                  <ul class="account-observation-list">
+                    {report.observations.map((text) => <li>{text}</li>)}
+                  </ul>
+                </div>
+                <div class="context-card glass-card account-insight">
+                  <p class="eyebrow">Boundary</p>
+                  <h3>口径与边界</h3>
+                  <p class="account-boundary-text">{report.boundary}</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

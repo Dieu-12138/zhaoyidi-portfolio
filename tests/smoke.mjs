@@ -6,7 +6,7 @@ import 'dotenv/config';
 import assert from 'node:assert/strict';
 
 const base = (process.env.QA_BASE_URL || process.env.SITE_URL || 'http://127.0.0.1:4321').replace(/\/+$/, '');
-const routes = ['/', '/ai/', '/work/', '/work/dsh-boss-autopilot/', '/experience/', '/about/', '/resume/', '/admin/login', '/robots.txt', '/sitemap.xml'];
+const routes = ['/', '/ai/', '/work/', '/work/dsh-boss-autopilot/', '/account/', '/experience/', '/about/', '/resume/', '/admin/login', '/robots.txt', '/sitemap.xml'];
 for (const route of routes) {
   const response = await fetch(base + route, { redirect: 'manual' });
   assert.equal(response.status, 200, `${route} -> ${response.status}`);

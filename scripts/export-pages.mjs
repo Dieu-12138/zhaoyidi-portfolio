@@ -43,7 +43,7 @@ const store = JSON.parse(fs.readFileSync(publishedFile, 'utf8'));
 const projects = (store.projects || []).filter((project) => project.status === 'published');
 const directions = (store.directions || []).filter((direction) => direction.available);
 const routes = [...new Set([
-  '/', '/work/', '/experience/', '/about/', '/resume/',
+  '/', '/work/', '/account/', '/experience/', '/about/', '/resume/',
   ...directions.map((direction) => `/${direction.id}/`),
   ...projects.map((project) => `/work/${project.slug}/`),
 ])];

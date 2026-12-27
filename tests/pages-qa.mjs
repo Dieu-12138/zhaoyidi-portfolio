@@ -21,7 +21,7 @@ page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
 page.on('console', (message) => { if (message.type() === 'error') errors.push(`console: ${message.text()}`); });
 page.on('requestfailed', (request) => failedRequests.push(`${request.url()} ${request.failure()?.errorText || ''}`));
 
-const routeList = ['/', '/ai/', '/work/', '/work/dsh-boss-autopilot/', '/work/mingxue-acupoint-ar/', '/work/fitetf-data-pipeline/', '/work/hello-kitty-wordbook/', '/work/desktop-edge-glow/', '/experience/', '/about/', '/resume/'];
+const routeList = ['/', '/ai/', '/work/', '/work/dsh-boss-autopilot/', '/work/mingxue-acupoint-ar/', '/work/fitetf-data-pipeline/', '/work/hello-kitty-wordbook/', '/work/desktop-edge-glow/', '/account/', '/experience/', '/about/', '/resume/'];
 const widths = [360, 390, 768, 921, 1024, 1440];
 let checks = 0;
 for (const width of widths) {
@@ -54,6 +54,15 @@ for (const width of widths) {
         const artCaption = (await page.locator('.hero-art-caption').innerText()).replace(/\s+/g, ' ').trim();
         assert.ok(artCaption.includes('AI × PRODUCT × OPERATION'), `首页图片英文应已改为 AI × PRODUCT × OPERATION：${artCaption}`);
         assert.ok(!artCaption.includes('站点氛围素材'), '站点氛围素材说明应已删除');
+        const sectionClasses = await page.locator('main > section').evaluateAll((els) => els.map((el) => el.className));
+        const at = (name) => sectionClasses.findIndex((value) => value.includes(name));
+        assert.ok(at('home-about-section') < at('featured-section') && at('featured-section') < at('account-section') && at('account-section') < at('home-resume-section'), `首页区块顺序不对：${sectionClasses.join(' | ')}`);
+        assert.equal(await page.locator('#account-section-title').innerText(), '账号运营');
+        assert.equal(await page.locator('.account-teaser').count(), 3);
+        assert.equal(await page.locator('.account-teaser').first().getAttribute('href'), '/zhaoyidi-portfolio/account/#account-xhs-edu');
+        const allAccountLink = page.locator('.account-section .section-heading a');
+        assert.equal((await allAccountLink.innerText()).replace(/\s+/g, ' ').trim(), '查看全部账号运营数据 →');
+        assert.equal(await allAccountLink.getAttribute('href'), '/zhaoyidi-portfolio/account/');
       }
     }
     checks += 1;
@@ -85,6 +94,16 @@ assert.equal(await page.locator('.work-item:visible').count(), 1);
 await page.locator('[data-filter="all"]').click();
 assert.equal(await page.locator('.work-item:visible').count(), 5);
 console.log('✓ 静态站作品筛选、?field=data 状态、刷新保留');
+
+// 账号运营入口与完整页面
+await page.goto(preview + '/account/', { waitUntil: 'networkidle' });
+assert.equal((await page.locator('h1').innerText()).trim(), '个人账号运营成果');
+assert.equal(await page.locator('.account-report').count(), 3);
+assert.ok(await page.locator('.account-report .metric-card').count() >= 12);
+for (const accountId of ['account-xhs-edu', 'account-xhs-interest', 'account-douyin']) {
+  assert.equal(await page.locator('#' + accountId).count(), 1, `缺少账号区块 ${accountId}`);
+}
+await page.goto(preview + '/work/mingxue-acupoint-ar/', { waitUntil: 'networkidle' });
 
 // 项目目录
 await page.goto(preview + '/work/mingxue-acupoint-ar/', { waitUntil: 'networkidle' });

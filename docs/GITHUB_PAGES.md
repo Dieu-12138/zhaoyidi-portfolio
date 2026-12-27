@@ -93,7 +93,7 @@ npm run qa:pages
 
 每次 `pages:export` 会先启动一次临时本机服务（不影响你开着的 4321 后台），只抓取**已发布快照**：
 
-- `/`、`/ai/`、`/work/`、5 个已发布项目详情、`/experience/`、`/about/`、`/resume/`
+- `/`、`/ai/`、`/work/`、5 个已发布项目详情、`/account/`（个人账号运营成果）、`/experience/`、`/about/`、`/resume/`
 - `robots.txt`、`sitemap.xml`、`404.html`、`.nojekyll`
 - 页面实际引用的 CSS、字体、氛围图、项目图片/图组/海报/视频
 - 三份当前公开简历 → `resumes/resume-ai.pdf`、`resume-media.pdf`、`resume-teaching.pdf`
