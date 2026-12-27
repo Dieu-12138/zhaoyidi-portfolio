@@ -23,7 +23,7 @@ const metricGroups = [
 <Layout
   store={store}
   title="关于赵一迪｜经历、技能与数据口径"
-  description="上海理工大学数据科学与大数据技术本科生赵一迪：工作方式、技能、教育、证书、竞赛、兴趣，以及所有公开数字的来源与口径。"
+  description="上海理工大学数据科学与大数据技术本科生赵一迪：自我介绍、工作方式、技能、教育、资格证书、兴趣，以及所有公开数字的来源与口径。"
   canonicalPath="/about/"
   currentDirection="ai"
   bodyClass="page-about"
@@ -65,7 +65,7 @@ const metricGroups = [
       <section class="about-section" id="story">
         <div class="story-section-heading">
           <p class="eyebrow">Story</p>
-          <h2>现在与过去</h2>
+          <h2>做个简单的自我介绍啦~</h2>
         </div>
         <div class="about-prose">
           {profile.aboutIntro.map((paragraph) => <p>{paragraph}</p>)}
@@ -126,7 +126,7 @@ const metricGroups = [
       <section class="about-section" id="credentials">
         <div class="story-section-heading">
           <p class="eyebrow">Credentials</p>
-          <h2>证书与竞赛</h2>
+          <h2>资格证书</h2>
         </div>
         <div class="credentials-grid">
           <div class="credential-card">
@@ -136,15 +136,6 @@ const metricGroups = [
                 <li><strong>{item.name}</strong>{item.detail && <span>{item.detail}</span>}</li>
               ))}
             </ul>
-          </div>
-          <div class="credential-card">
-            <h3>学科竞赛</h3>
-            <ul class="credential-list">
-              {profile.competitions.map((item) => (
-                <li><strong>{item.name}</strong>{item.detail && <span>{item.detail}</span>}</li>
-              ))}
-            </ul>
-            <p class="credential-note">竞赛名称按事实底稿原名呈现，未自行补写奖项级别。</p>
           </div>
         </div>
       </section>
@@ -229,11 +220,11 @@ const metricGroups = [
 
     <aside class="about-side" aria-label="关于我页内导航">
       <nav>
-        <a href="#story">现在与过去</a>
+        <a href="#story">自我介绍</a>
         <a href="#working-style">工作方式</a>
         <a href="#skills">技能与工具</a>
         <a href="#education">教育经历</a>
-        <a href="#credentials">证书与竞赛</a>
+        <a href="#credentials">资格证书</a>
         <a href="#interests">兴趣与特长</a>
         <a href="#contact">联系与简历</a>
         <a href="#data-notes">数据口径说明</a>

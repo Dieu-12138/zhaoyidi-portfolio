@@ -103,6 +103,14 @@ assert.ok(await page.locator('.account-report .metric-card').count() >= 12);
 for (const accountId of ['account-xhs-edu', 'account-xhs-interest', 'account-douyin']) {
   assert.equal(await page.locator('#' + accountId).count(), 1, `缺少账号区块 ${accountId}`);
 }
+await page.goto(preview + '/about/', { waitUntil: 'networkidle' });
+assert.equal((await page.locator('#story h2').innerText()).trim(), '做个简单的自我介绍啦~');
+assert.equal((await page.locator('#credentials h2').innerText()).trim(), '资格证书');
+assert.equal(await page.locator('#credentials .credential-card').count(), 1);
+assert.equal((await page.locator('.about-side a[href="#story"]').innerText()).trim(), '自我介绍');
+assert.equal((await page.locator('.about-side a[href="#credentials"]').innerText()).trim(), '资格证书');
+assert.equal((await page.locator('.about-side').innerText()).includes('证书与竞赛'), false);
+assert.equal((await page.locator('#credentials').innerText()).includes('学科竞赛'), false);
 await page.goto(preview + '/work/mingxue-acupoint-ar/', { waitUntil: 'networkidle' });
 
 // 项目目录

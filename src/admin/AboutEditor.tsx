@@ -95,7 +95,7 @@ export default function AboutEditor({ store, update }: Props) {
         <Button variant="soft" onClick={() => update((draft) => { draft.profile.skillsGroups.push({ id: uid('skill'), title: '新分组', items: [] }); })}>＋ 添加技能分组</Button>
       </AdminSection>
 
-      <AdminSection title="教育、证书、竞赛与兴趣" eyebrow="04 · More" defaultOpen={false}>
+      <AdminSection title="教育、资格证书与兴趣" eyebrow="04 · More" defaultOpen={false}>
         <div className="adm-form-grid">
           <div className="adm-field-full">
             <Field label="主修课程（逗号分隔）">
@@ -108,9 +108,8 @@ export default function AboutEditor({ store, update }: Props) {
             </Field>
           </div>
         </div>
-        <div className="adm-two-col-lists">
-          <div>
-            <h3 className="adm-subheading">证书与成绩</h3>
+        <div>
+            <h3 className="adm-subheading">资格证书与成绩</h3>
             {profile.certificates.length === 0 && <EmptyNote>还没有证书条目。</EmptyNote>}
             {profile.certificates.map((item, index) => (
               <div className="adm-subcard" key={`cert-${index}`}>
@@ -126,25 +125,6 @@ export default function AboutEditor({ store, update }: Props) {
               </div>
             ))}
             <Button variant="soft" onClick={() => update((draft) => { draft.profile.certificates.push({ name: '', detail: '' }); })}>＋ 添加证书</Button>
-          </div>
-          <div>
-            <h3 className="adm-subheading">学科竞赛</h3>
-            {profile.competitions.length === 0 && <EmptyNote>还没有竞赛条目。</EmptyNote>}
-            {profile.competitions.map((item, index) => (
-              <div className="adm-subcard" key={`comp-${index}`}>
-                <div className="adm-item-toolbar">
-                  <span className="adm-item-index">竞赛 {index + 1}</span>
-                  <span className="adm-item-spacer" />
-                  <MiniButton className="is-danger" onClick={() => update((draft) => { draft.profile.competitions.splice(index, 1); })}>删除</MiniButton>
-                </div>
-                <div className="adm-form-grid adm-form-grid-one">
-                  <Field label="名称"><TextInput value={item.name} onChange={(event) => update((draft) => { draft.profile.competitions[index].name = event.target.value; })} /></Field>
-                  <Field label="说明（可选，未确认级别就不要拔高）"><TextInput value={item.detail || ''} onChange={(event) => update((draft) => { draft.profile.competitions[index].detail = event.target.value; })} /></Field>
-                </div>
-              </div>
-            ))}
-            <Button variant="soft" onClick={() => update((draft) => { draft.profile.competitions.push({ name: '', detail: '' }); })}>＋ 添加竞赛</Button>
-          </div>
         </div>
       </AdminSection>
     </div>
