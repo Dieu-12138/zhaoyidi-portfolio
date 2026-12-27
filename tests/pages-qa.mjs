@@ -111,6 +111,13 @@ assert.equal((await page.locator('.about-side a[href="#story"]').innerText()).tr
 assert.equal((await page.locator('.about-side a[href="#credentials"]').innerText()).trim(), '资格证书');
 assert.equal((await page.locator('.about-side').innerText()).includes('证书与竞赛'), false);
 assert.equal((await page.locator('#credentials').innerText()).includes('学科竞赛'), false);
+assert.equal(await page.locator('#data-notes').count(), 0, '关于页数据口径说明模块应已删除');
+assert.equal(await page.locator('.about-side a[href="#data-notes"]').count(), 0, '关于页右侧导航的数据口径项应已删除');
+assert.equal(await page.locator('#contact .story-section-lede').count(), 0, '联系与简历的公开联系方式说明应已删除');
+assert.equal((await page.locator('#contact').innerText()).includes('不展示手机号'), false);
+assert.equal(await page.locator('.about-resume-links a').count(), 2, '联系区应只保留 AI 与内容运营两份简历');
+assert.equal((await page.locator('.about-resume-links').innerText()).includes('初高中数学与教育'), false);
+assert.equal(await page.locator('.site-footer a').evaluateAll((links) => links.some((link) => (link.getAttribute('href') || '').includes('#data-notes'))), false, '页脚不应再链接到被删除的数据口径说明');
 await page.goto(preview + '/work/mingxue-acupoint-ar/', { waitUntil: 'networkidle' });
 
 // 项目目录

@@ -697,7 +697,7 @@ main:focus { outline: none; }
 .interest-chip.is-accent { background: var(--blush-wash); border-color: transparent; color: var(--rose); }
 .about-contact-panel { margin-top: 4px; }
 .about-contact-panel h3 { font-family: var(--font-display); font-size: 27px; font-weight: 500; overflow-wrap: anywhere; }
-.about-resume-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.about-resume-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
 .about-resume-links a { display: flex; flex-direction: column; gap: 5px; padding: 15px 16px; border-radius: 17px; background: rgba(255, 253, 251, 0.65); border: 1px solid rgba(255, 255, 255, 0.9); text-decoration: none; }
 .about-resume-links a:hover { background: #fff; }
 .about-resume-links span { color: var(--ink-soft); font-size: 11px; line-height: 1.5; }

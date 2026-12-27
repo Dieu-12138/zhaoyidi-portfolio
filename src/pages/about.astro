@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import StarDivider from '../components/StarDivider.astro';
 import MediaImage from '../components/MediaImage.astro';
 import { getMediaById, readDraftStore, readPublishedStore } from '../lib/store';
 import { getResumeMedia } from '../lib/media-utils';
@@ -14,16 +13,13 @@ const resumes = [...store.resumes].sort((a, b) => {
   const order = { ai: 0, media: 1, teaching: 2 };
   return order[a.direction] - order[b.direction];
 });
-const metricGroups = [
-  { title: 'AI 应用与数据', ids: store.metrics.filter((m) => m.id.startsWith('m-boss') || m.id.startsWith('m-ar') || m.id.startsWith('m-fit') || m.id.startsWith('m-kitty') || m.id.startsWith('m-glow')).map((m) => m.id) },
-  { title: '内容运营与教学', ids: store.metrics.filter((m) => m.id.startsWith('m-matrix') || m.id.startsWith('m-edu') || m.id.startsWith('m-houzai') || m.id.startsWith('m-teach')).map((m) => m.id) },
-];
+const aboutResumes = resumes.filter((resume) => resume.direction !== 'teaching');
 ---
 
 <Layout
   store={store}
-  title="关于赵一迪｜经历、技能与数据口径"
-  description="上海理工大学数据科学与大数据技术本科生赵一迪：自我介绍、工作方式、技能、教育、资格证书、兴趣，以及所有公开数字的来源与口径。"
+  title="关于赵一迪｜自我介绍、技能与资格证书"
+  description="上海理工大学数据科学与大数据技术本科生赵一迪：自我介绍、工作方式、技能、教育、资格证书与兴趣。"
   canonicalPath="/about/"
   currentDirection="ai"
   bodyClass="page-about"
@@ -156,7 +152,6 @@ const metricGroups = [
         <div class="story-section-heading">
           <p class="eyebrow">Contact</p>
           <h2>联系与简历</h2>
-          <p class="story-section-lede">公开联系方式仅邮箱；不展示手机号、微信或二维码。</p>
         </div>
         <div class="contact-panel about-contact-panel">
           <div>
@@ -167,7 +162,7 @@ const metricGroups = [
           <a class="btn btn-primary" href={`mailto:${store.site.emailPublic}`}>发邮件 <span aria-hidden="true">↗</span></a>
         </div>
         <div class="about-resume-links">
-          {resumes.map((resume) => {
+          {aboutResumes.map((resume) => {
             const media = getResumeMedia(store, resume);
             return (
               <a href={`/resume/#${resume.direction}`}>
@@ -179,43 +174,6 @@ const metricGroups = [
         </div>
       </section>
 
-      <section class="about-section" id="data-notes">
-        <div class="story-section-heading">
-          <p class="eyebrow">Data Notes</p>
-          <h2>数据口径说明</h2>
-          <p class="story-section-lede">结果数字只在同一份指标登记表中维护；下方保留每个数字的归属、样本与限制。</p>
-        </div>
-        <div class="data-note-intro">
-          <p>页面数字来自本人最新量化终稿简历、量化成果证据表、STAR 经历素材库以及 2026-12-27 的公开主页样本。团队结果、个人贡献、小样本验证和公开样本分别标注；四项教学结果因满分制与测评条件不同，不计算均值或统一提分率。</p>
-        </div>
-        <div class="metric-notes-groups">
-          {metricGroups.map((group) => (
-            <details class="data-notes-details" open={group.title === 'AI 应用与数据'}>
-              <summary>{group.title} <span class="data-notes-count">{group.ids.length} 项</span><span aria-hidden="true">＋</span></summary>
-              <div class="metric-ledger-full">
-                {group.ids.map((id) => {
-                  const metric = store.metrics.find((m) => m.id === id);
-                  return metric ? (
-                    <div class="ledger-row">
-                      <div class="ledger-value">{metric.value}</div>
-                      <div class="ledger-main">
-                        <strong>{metric.label}</strong>
-                        <p>{metric.note}</p>
-                        <div class="ledger-meta">
-                          <span>{metric.attribution}</span>
-                          <span>来源定位：{metric.sourceRef}</span>
-                          {metric.snapshotDate && <span>记录时间：{metric.snapshotDate}</span>}
-                        </div>
-                      </div>
-                    </div>
-                  ) : null;
-                })}
-              </div>
-            </details>
-          ))}
-        </div>
-        <StarDivider compact />
-      </section>
     </div>
 
     <aside class="about-side" aria-label="关于我页内导航">
@@ -227,7 +185,6 @@ const metricGroups = [
         <a href="#credentials">资格证书</a>
         <a href="#interests">兴趣与特长</a>
         <a href="#contact">联系与简历</a>
-        <a href="#data-notes">数据口径说明</a>
       </nav>
     </aside>
   </div>
