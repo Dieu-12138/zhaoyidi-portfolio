@@ -49,6 +49,8 @@ for (const width of widths) {
         assert.equal(await page.locator('.home-hero .hero-actions').count(), 0, '首页首屏两个按钮应已移除');
         assert.equal(await page.locator('.home-hero a.btn').count(), 0, '首页首屏不应再有按钮式链接');
         assert.equal(await page.locator('.hero-float').count(), 0, '首屏白色方向浮层应已移除');
+        assert.equal(await page.locator('.directions-section').count(), 0, '首页“三个方向”整块应已移除');
+        assert.equal(await page.getByRole('heading', { name: '三个方向，不同的证据。' }).count(), 0, '首页不应再显示“三个方向”标题');
         const artCaption = (await page.locator('.hero-art-caption').innerText()).replace(/\s+/g, ' ').trim();
         assert.ok(artCaption.includes('AI × PRODUCT × OPERATION'), `首页图片英文应已改为 AI × PRODUCT × OPERATION：${artCaption}`);
         assert.ok(!artCaption.includes('站点氛围素材'), '站点氛围素材说明应已删除');

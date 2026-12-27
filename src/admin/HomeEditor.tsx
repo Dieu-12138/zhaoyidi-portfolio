@@ -9,17 +9,11 @@ interface Props {
 export default function HomeEditor({ store, update }: Props) {
   const home = store.site.home;
   const ai = store.directions.find((d) => d.id === 'ai');
-  const otherDirections = store.directions.filter((d) => d.id !== 'ai').sort((a, b) => a.order - b.order);
   const featured = [...store.projects].sort((a, b) => a.workOrder - b.workOrder);
   const maxHomeOrder = Math.max(0, ...store.projects.map((p) => p.featuredOnHome?.order || 0));
 
   const patchAi = (fn: (direction: DirectionConfig) => void) => update((draft) => {
     const direction = draft.directions.find((d) => d.id === 'ai');
-    if (direction) fn(direction);
-  });
-
-  const patchDirection = (id: string, fn: (direction: DirectionConfig) => void) => update((draft) => {
-    const direction = draft.directions.find((d) => d.id === id);
     if (direction) fn(direction);
   });
 
@@ -29,7 +23,7 @@ export default function HomeEditor({ store, update }: Props) {
         <div>
           <p className="adm-eyebrow">Content · Home</p>
           <h2>首页与方向首页</h2>
-          <p className="adm-editor-meta">首页主文案、AI 方向首屏、三个方向入口卡与首页精选。</p>
+          <p className="adm-editor-meta">首页主文案、AI 方向首屏与首页精选。</p>
         </div>
       </div>
 
@@ -46,9 +40,6 @@ export default function HomeEditor({ store, update }: Props) {
           </Field>
           <Field label="代表作品区标题">
             <TextInput value={home.featuredTitle} onChange={(event) => update((draft) => { draft.site.home.featuredTitle = event.target.value; })} />
-          </Field>
-          <Field label="方向区标题">
-            <TextInput value={home.directionsTitle} onChange={(event) => update((draft) => { draft.site.home.directionsTitle = event.target.value; })} />
           </Field>
           <Field label="首页中间引语" full>
             <TextArea rows={2} value={home.closingQuote} onChange={(event) => update((draft) => { draft.site.home.closingQuote = event.target.value; })} />
@@ -141,37 +132,6 @@ export default function HomeEditor({ store, update }: Props) {
           </div>
         </AdminSection>
       )}
-
-      <AdminSection title="三个方向入口卡" eyebrow="03 · Entry Cards" defaultOpen={false}>
-        <p className="adm-section-help">内容与教育方向首页模板尚未上线；这里仍可编辑它们在总览首页的入口文案与先导证据。它们分别指向简历与教学经历，不会产生死链。</p>
-        {[ai, ...otherDirections].filter(Boolean).map((direction) => direction && (
-          <details className="adm-metric-detail" key={direction.id}>
-            <summary>{direction.cardTitle} {direction.available ? '（已上线）' : '（入口卡）'}</summary>
-            <div className="adm-form-grid">
-              <Field label="卡片标题" full>
-                <TextInput value={direction.cardTitle} onChange={(event) => patchDirection(direction.id, (d) => { d.cardTitle = event.target.value; })} />
-              </Field>
-              <Field label="一句话定位" full>
-                <TextArea rows={2} value={direction.cardLine} onChange={(event) => patchDirection(direction.id, (d) => { d.cardLine = event.target.value; })} />
-              </Field>
-              <Field label="补充小字" full>
-                <TextInput value={direction.cardNote || ''} onChange={(event) => patchDirection(direction.id, (d) => { d.cardNote = event.target.value; })} />
-              </Field>
-              <Field label="入口卡先导指标">
-                <Select value={direction.proofMetricId} onChange={(event) => patchDirection(direction.id, (d) => { d.proofMetricId = event.target.value; })}>
-                  {store.metrics.map((metric) => <option key={metric.id} value={metric.id}>{metric.value} · {metric.label}</option>)}
-                </Select>
-              </Field>
-              <Field label="CTA 文字">
-                <TextInput value={direction.ctaLabel} onChange={(event) => patchDirection(direction.id, (d) => { d.ctaLabel = event.target.value; })} />
-              </Field>
-              <Field label="CTA 地址">
-                <TextInput value={direction.ctaHref} onChange={(event) => patchDirection(direction.id, (d) => { d.ctaHref = event.target.value; })} />
-              </Field>
-            </div>
-          </details>
-        ))}
-      </AdminSection>
 
       <AdminSection title="首页精选作品" eyebrow="04 · Featured" defaultOpen={false}>
         <p className="adm-section-help">首页最多取排序最靠前的 4 个；取消勾选即从首页移除，但不会删除项目。</p>

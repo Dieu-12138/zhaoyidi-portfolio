@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import StarDivider from '../components/StarDivider.astro';
-import { getMetric, readDraftStore, readPublishedStore } from '../lib/store';
+import { readDraftStore, readPublishedStore } from '../lib/store';
 import { getResumeMedia } from '../lib/media-utils';
 import { DIRECTION_LABELS } from '../lib/types';
 
@@ -52,44 +52,6 @@ const description = `${home.heroIntro} 作品包括 DSH 本地插件、AR 穴位
       </aside>
     </div>
     <div class="container hero-long-rule" aria-hidden="true"><span></span><i>✦</i><span></span></div>
-  </section>
-
-  <section class="section directions-section" aria-labelledby="directions-title">
-    <div class="container">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Three Lenses</p>
-          <h2 id="directions-title">{home.directionsTitle}</h2>
-        </div>
-        <p class="section-aside">同一份经历，按招聘方向重排证据与阅读顺序。</p>
-      </div>
-      <div class="direction-grid">
-        {directions.map((direction) => {
-          const proof = getMetric(store, direction.proofMetricId);
-          return (
-            <a class:list={['direction-card', `direction-card-${direction.id}`, { 'is-live': direction.available }]} href={direction.ctaHref}>
-              <div class="direction-card-top">
-                <span class="direction-no">0{direction.order}</span>
-                <span class="direction-status">{direction.available ? '已上线' : '作品页筹备中'}</span>
-              </div>
-              <div class="direction-card-copy">
-                <h3>{direction.cardTitle}</h3>
-                <p class="direction-line">{direction.cardLine}</p>
-                {direction.cardNote && <p class="direction-note">{direction.cardNote}</p>}
-              </div>
-              {proof && (
-                <div class="direction-proof">
-                  <span class="proof-value">{proof.value}</span>
-                  <span class="proof-label">{proof.label}</span>
-                  <span class="proof-summary">{proof.summary}</span>
-                </div>
-              )}
-              <span class="direction-cta">{direction.ctaLabel} <span aria-hidden="true">→</span></span>
-            </a>
-          );
-        })}
-      </div>
-    </div>
   </section>
 
   <section class="section featured-section" aria-labelledby="featured-title">
