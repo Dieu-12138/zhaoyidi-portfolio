@@ -151,6 +151,8 @@ assert.equal(await contactPanel.locator('p:not(.eyebrow)').count(), 0, '底部�
 assert.equal((await contactPanel.innerText()).includes('可以继续查看代表作品，或直接进入简历页选择对应方向的材料。'), false);
 assert.equal((await contactPanel.locator('.contact-actions a').last().innerText()).replace(/\s+/g, ' ').trim(), '查看运营成果 →');
 assert.equal(await contactPanel.locator('.contact-actions a').last().getAttribute('href'), '/zhaoyidi-portfolio/account/');
+assert.equal((await contactPanel.locator('.contact-actions a').first().innerText()).replace(/\s+/g, ' ').trim(), '查看代表作品 →');
+assert.equal(await contactPanel.locator('.contact-actions a').first().getAttribute('href'), '/zhaoyidi-portfolio/ai/');
 assert.equal(await page.locator('.experience-hero-aside').count(), 1, '经历页首屏应有一张主图');
 assert.equal(await page.locator('.experience-hero-image img').count(), 1);
 const productLink = page.locator('.experience-hero-link');
