@@ -58,6 +58,9 @@ for (const width of widths) {
         const at = (name) => sectionClasses.findIndex((value) => value.includes(name));
         assert.ok(at('home-about-section') < at('featured-section') && at('featured-section') < at('account-section') && at('account-section') < at('home-resume-section'), `首页区块顺序不对：${sectionClasses.join(' | ')}`);
         assert.equal(await page.locator('#account-section-title').innerText(), '账号运营');
+        const allWorksLink = page.locator('.featured-section .section-heading a');
+        assert.equal((await allWorksLink.innerText()).replace(/\s+/g, ' ').trim(), '查看全部作品 →');
+        assert.equal(await allWorksLink.getAttribute('href'), '/zhaoyidi-portfolio/ai/');
         assert.equal(await page.locator('.account-teaser').count(), 3);
         assert.equal(await page.locator('.account-teaser').first().getAttribute('href'), '/zhaoyidi-portfolio/account/#account-xhs-edu');
         const allAccountLink = page.locator('.account-section .section-heading a');
