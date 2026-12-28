@@ -251,18 +251,24 @@ const teamWord = project.teamType === 'independent' ? '个人项目' : '团队�
             </div>
           ))}
         </div>
-        <div class="boundary-grid">
-          <div class="boundary-card">
-            <p class="eyebrow">My Part</p>
-            <h3>个人贡献</h3>
-            <p>{project.personalContribution}</p>
+        {(project.personalContribution || project.teamBoundary) && (
+          <div class="boundary-grid">
+            {project.personalContribution && (
+              <div class="boundary-card">
+                <p class="eyebrow">My Part</p>
+                <h3>个人贡献</h3>
+                <p>{project.personalContribution}</p>
+              </div>
+            )}
+            {project.teamBoundary && (
+              <div class="boundary-card boundary-team">
+                <p class="eyebrow">Scope</p>
+                <h3>团队边界与归属</h3>
+                <p>{project.teamBoundary}</p>
+              </div>
+            )}
           </div>
-          <div class="boundary-card boundary-team">
-            <p class="eyebrow">Scope</p>
-            <h3>团队边界与归属</h3>
-            <p>{project.teamBoundary}</p>
-          </div>
-        </div>
+        )}
       </section>
 
       {hasReview && (

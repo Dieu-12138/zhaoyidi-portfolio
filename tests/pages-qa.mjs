@@ -181,6 +181,12 @@ assert.equal(dshProjectText.includes('也不是商业化产品的用户数据'),
 assert.equal(dshProjectText.includes('本地台账累计确认的沟通次数、覆盖企业与招呼语匹配情况'), false, '结果与验证引导段应已删除');
 assert.ok(dshProjectText.includes('9 个 · 27 秒'));
 assert.ok(dshProjectText.includes('10 个新目标批次中，刷新后 9 个由插件成功确认，共 27 秒、平均 3秒/个。'));
+assert.equal(dshProjectText.includes('属于个人项目本地运行记录'), false, '沟通次数指标不应再带本地运行记录免责声明');
+assert.equal(dshProjectText.includes('是本地记录口径，不代表平台全量'), false, '招呼语指标不应再带本地记录口径说明');
+assert.equal(dshProjectText.includes('个人贡献'), false, 'DSH 项目个人贡献模块应已删除');
+assert.equal(dshProjectText.includes('团队边界与归属'), false, 'DSH 项目团队边界模块应已删除');
+assert.equal(dshProjectText.includes('复盘与下一步'), false, 'DSH 项目复盘与下一步模块应已删除');
+assert.equal(await page.locator('#review').count(), 0);
 await page.goto(preview + '/work/mingxue-acupoint-ar/', { waitUntil: 'networkidle' });
 
 // 项目目录
