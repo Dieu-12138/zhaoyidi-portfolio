@@ -69,7 +69,7 @@ test('实习经历首屏主图与产品详情图会登记到媒体使用', () =>
 test('核心数字保持来源原值，不自行改写', () => {
   const metric = (id) => seed.metrics.find((m) => m.id === id);
   assert.equal(metric('m-boss-confirmed').value, '156 次');
-  assert.equal(metric('m-boss-refresh').value, '9 个 · 100 秒');
+  assert.equal(metric('m-boss-refresh').value, '9 个 · 27 秒');
   assert.equal(metric('m-ar-validation').value, '19/22（86.4%）');
   assert.equal(metric('m-fit-retention').value, '92.0%');
   assert.equal(metric('m-fit-r2').value, '98.52%');

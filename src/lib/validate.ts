@@ -223,7 +223,6 @@ function validatePublishedProject(store: Store, project: Project, errors: Valida
   if (project.coverMediaId) validateMediaKind(store, project.coverMediaId, ['image'], `${path}.coverMediaId`, errors);
   for (const item of project.gallery) validateGalleryItem(store, item, `${path}.gallery`, errors);
   for (const video of project.videos) validateVideo(store, video, `${path}.videos.${video.id}`, errors);
-  if (!exists(project.resultsText)) errors.push({ path: `${path}.resultsText`, message: '结果与验证说明不能为空' });
   if (!exists(project.personalContribution)) errors.push({ path: `${path}.personalContribution`, message: '个人贡献不能为空' });
   if (!exists(project.teamBoundary)) errors.push({ path: `${path}.teamBoundary`, message: '团队边界/口径不能为空' });
   if (!exists(project.limitations)) errors.push({ path: `${path}.limitations`, message: '局限与边界不能为空' });

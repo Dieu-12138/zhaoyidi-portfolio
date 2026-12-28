@@ -238,7 +238,7 @@ const teamWord = project.teamType === 'independent' ? '个人项目' : '团队�
           <p class="eyebrow">05 · Results & Boundaries</p>
           <h2>结果与验证</h2>
         </div>
-        <p class="story-lede">{project.resultsText}</p>
+        {project.resultsText && <p class="story-lede">{project.resultsText}</p>}
         <div class="result-ledger" aria-label="本项目的数字口径台账">
           {metrics.map((metric) => (
             <div class="ledger-row">

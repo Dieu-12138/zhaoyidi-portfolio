@@ -174,6 +174,13 @@ assert.equal((await page.locator('.direction-hero').innerText()).includes('查�
 assert.equal(await page.locator('.direction-hero .metric-grid').count(), 0, 'AI 方向首屏的三张指标卡应已移除');
 assert.equal(await page.locator('.direction-hero .hero-actions .btn').count(), 1);
 assert.ok((await page.locator('.direction-hero .hero-actions').innerText()).includes('下载 AI 方向简历 PDF'));
+await page.goto(preview + '/work/dsh-boss-autopilot/', { waitUntil: 'networkidle' });
+const dshProjectText = await page.locator('main').innerText();
+assert.equal(await page.locator('.story-quote').filter({ hasText: '口径说明' }).count(), 0, 'DSH 项目口径说明引用块应已删除');
+assert.equal(dshProjectText.includes('也不是商业化产品的用户数据'), false);
+assert.equal(dshProjectText.includes('本地台账累计确认的沟通次数、覆盖企业与招呼语匹配情况'), false, '结果与验证引导段应已删除');
+assert.ok(dshProjectText.includes('9 个 · 27 秒'));
+assert.ok(dshProjectText.includes('10 个新目标批次中，刷新后 9 个由插件成功确认，共 27 秒、平均 3秒/个。'));
 await page.goto(preview + '/work/mingxue-acupoint-ar/', { waitUntil: 'networkidle' });
 
 // 项目目录
