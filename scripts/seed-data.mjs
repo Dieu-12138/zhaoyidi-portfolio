@@ -876,7 +876,7 @@ const directions = [
     proofMetricId: 'm-boss-confirmed',
     ctaLabel: '进入 AI 方向',
     ctaHref: '/ai/',
-    heroMetricIds: ['m-boss-confirmed', 'm-ar-validation', 'm-fit-retention'],
+    heroMetricIds: [],
     resumeId: 'resume-ai',
     relatedExperienceIds: ['exp-houzai'],
     skillGroupIds: ['dev-data', 'ai-auto'],

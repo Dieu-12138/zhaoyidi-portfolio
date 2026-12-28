@@ -169,6 +169,11 @@ const slideCaptions = await page.locator('.product-slide-caption').evaluateAll((
 assert.deepEqual(slideCaptions, ['01卡片翻转', '02删除单词', '03添加单词', '04搜索单词']);
 assert.equal(await page.locator('.product-slide img').count(), 4, '产品图片详情页应显示四张图片');
 assert.equal(await page.locator('.product-slide img').evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0)), true);
+await page.goto(preview + '/ai/', { waitUntil: 'networkidle' });
+assert.equal((await page.locator('.direction-hero').innerText()).includes('查看旗舰项目'), false, 'AI 方向首屏不应再有查看旗舰项目链接');
+assert.equal(await page.locator('.direction-hero .metric-grid').count(), 0, 'AI 方向首屏的三张指标卡应已移除');
+assert.equal(await page.locator('.direction-hero .hero-actions .btn').count(), 1);
+assert.ok((await page.locator('.direction-hero .hero-actions').innerText()).includes('下载 AI 方向简历 PDF'));
 await page.goto(preview + '/work/mingxue-acupoint-ar/', { waitUntil: 'networkidle' });
 
 // 项目目录

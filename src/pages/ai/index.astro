@@ -1,10 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import MetricCard from '../../components/MetricCard.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import {
   getDirection,
-  getMetric,
   projectsForDirection,
   readDraftStore,
   readPublishedStore,
@@ -15,7 +13,6 @@ const preview = Astro.url.searchParams.get('preview') === '1' && Boolean(Astro.l
 const store = preview ? readDraftStore() : readPublishedStore();
 const direction = getDirection(store, 'ai');
 if (!direction) throw new Error('AI 方向配置缺失');
-const metrics = direction.heroMetricIds.map((id) => getMetric(store, id)).filter((m): m is NonNullable<typeof m> => Boolean(m));
 const flagship = projectsForDirection(store, 'ai', 'flagship');
 const secondary = projectsForDirection(store, 'ai', 'secondary');
 const supporting = projectsForDirection(store, 'ai', 'supporting');
@@ -50,9 +47,6 @@ const asidePoints = ['可运行', '可停下', '留痕迹'];
           <h1>{direction.heroTitle}</h1>
           <p class="direction-hero-intro">{direction.heroIntro}</p>
           <div class="hero-actions">
-            {mainProject && (
-              <a class="btn btn-primary" href={`/work/${mainProject.slug}/?from=ai`}>查看旗舰项目 <span aria-hidden="true">↓</span></a>
-            )}
             {resumeMedia ? (
               <a class="btn btn-secondary" href="/download/resume/ai" download={resumeMedia.originalName}>下载 AI 方向简历 PDF <span aria-hidden="true">↓</span></a>
             ) : (
@@ -75,11 +69,6 @@ const asidePoints = ['可运行', '可停下', '留痕迹'];
           </div>
         </aside>
       </div>
-      {metrics.length > 0 && (
-        <div class="metric-grid metric-grid-hero" aria-label="AI 方向关键证据">
-          {metrics.map((metric) => <MetricCard metric={metric} variant="hero" />)}
-        </div>
-      )}
     </div>
   </section>
 
