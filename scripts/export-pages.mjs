@@ -203,6 +203,12 @@ function copyResumes() {
   }
   return copied;
 }
+function copyWordbook() {
+  const source = path.join(root, 'public', 'wordbook', 'index.html');
+  if (!fs.existsSync(source)) fail('找不到 Hello Kitty 易混词库静态页面：public/wordbook/index.html');
+  const html = rewriteHtml(fs.readFileSync(source, 'utf8'));
+  writeFile(path.join(outDir, 'wordbook', 'index.html'), html);
+}
 async function exportMetaAnd404() {
   const sitemap = await (await localFetch('/sitemap.xml')).text();
   if (!sitemap.includes(`${siteUrl}/work/`)) fail('sitemap 未包含站点完整地址，请检查 SITE_URL / Layout 配置。');
@@ -270,6 +276,7 @@ try {
   await startServer();
   const exportedRoutes = await exportRoutes();
   const resumeCount = copyResumes();
+  copyWordbook();
   await exportMetaAnd404();
   const assetCount = await exportAssets();
   const htmlCount = checkOutput();

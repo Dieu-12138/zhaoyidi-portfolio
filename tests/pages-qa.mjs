@@ -236,9 +236,18 @@ assert.equal(dshProjectText.includes('复盘与下一步'), false, 'DSH 项目�
 assert.equal(await page.locator('#review').count(), 0);
 assert.ok(dshProjectText.includes('如果对我感兴趣的话，请联系我的邮箱吧~'));
 assert.equal(await page.locator('.project-contact-panel .btn-primary').getAttribute('href'), 'https://mail.163.com/');
+assert.equal((await page.locator('.project-next-card-next strong').innerText()).trim(), '明穴智疗——AR 中医穴位交互系统', 'DSH 的下一个项目应按照项目列表顺序指向 AR 穴位');
 await page.goto(preview + '/work/hello-kitty-wordbook/', { waitUntil: 'networkidle' });
 assert.ok((await page.locator('.project-meta').innerText()).includes('2026.09-2026.12'));
 assert.equal((await page.locator('main').innerText()).includes('2026（实习期间）'), false);
+assert.equal((await page.locator('.project-next-card:not(.project-next-card-next) strong').innerText()).trim(), '明穴智疗——AR 中医穴位交互系统', 'Hello Kitty 的上一个项目应是 AR 穴位');
+assert.equal((await page.locator('.project-next-card-next strong').innerText()).trim(), '桌面边缘泛光状态灯', 'Hello Kitty 的下一个项目应是桌面边缘泛光状态灯');
+assert.equal(await page.locator('.project-hero .project-link-chip').getAttribute('href'), '/zhaoyidi-portfolio/wordbook/');
+assert.ok((await page.locator('.project-hero .project-link-chip').innerText()).includes('打开 Hello Kitty 易混词库'));
+await page.goto(preview + '/wordbook/', { waitUntil: 'networkidle' });
+assert.equal((await page.title()).trim(), 'Hello Kitty 易混词库');
+assert.equal(await page.locator('#searchInput').count(), 1, '线上词库应可直接交互使用');
+assert.equal(await page.locator('#themeToggle').count(), 1);
 await page.goto(preview + '/work/mingxue-acupoint-ar/', { waitUntil: 'networkidle' });
 
 // 项目目录

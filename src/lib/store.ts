@@ -151,11 +151,9 @@ export function projectsForDirection(store: Store, direction: DirectionKey, tier
 export function neighborsForProject(
   store: Store,
   project: Project,
-  fromDirection?: DirectionKey | null,
+  _fromDirection?: DirectionKey | null,
 ): { previous?: Project; next?: Project } {
-  const list = fromDirection && project.placements.some((p) => p.direction === fromDirection)
-    ? projectsForDirection(store, fromDirection)
-    : sortedProjectsByWork(store);
+  const list = sortedProjectsByWork(store);
   const index = list.findIndex((item) => item.id === project.id);
   return {
     previous: index > 0 ? list[index - 1] : undefined,
