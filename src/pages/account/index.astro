@@ -38,10 +38,13 @@ const gallerySlots = [0, 1, 2, 3];
           <p class="eyebrow">Account Operations</p>
           <h1>个人账号运营成果</h1>
         </div>
-        <div class="page-hero-stamp" aria-hidden="true">
-          <span>03</span>
-          <strong>账号</strong>
-          <small>PUBLIC SAMPLES</small>
+        <div class="page-hero-art" aria-hidden="true">
+          <img src="/art/account-stamp.jpg" alt="" width="720" height="720" decoding="async" />
+          <div class="page-hero-art-copy">
+            <span>03</span>
+            <strong>账号</strong>
+            <small>PUBLIC SAMPLES</small>
+          </div>
         </div>
       </div>
     </div>
@@ -76,12 +79,19 @@ const gallerySlots = [0, 1, 2, 3];
               </div>
               <div class="experience-head-side">
                 <span class="account-report-index">0{index + 1} / 0{reports.length}</span>
-                <div class="account-media-gallery" role="group" aria-label={`${report.title} 图片展示区，预留四个图片空位`}>
-                  {gallerySlots.map((slot) => (
-                    <div class="account-media-slot" aria-label={`图片空位 ${slot + 1}`}>
-                      <span aria-hidden="true">✦</span>
-                    </div>
-                  ))}
+                <div class="account-media-gallery" role="group" aria-label={`${report.title} 图片展示区`}>
+                  {gallerySlots.map((slot) => {
+                    const image = report.images?.[slot];
+                    return image ? (
+                      <a class="account-media-slot is-filled" href={image.src} target="_blank" rel="noopener noreferrer" title="点击查看完整图片">
+                        <img src={image.src} alt={image.alt} width="240" height="180" loading="lazy" decoding="async" />
+                      </a>
+                    ) : (
+                      <div class="account-media-slot" aria-label={`图片空位 ${slot + 1}`}>
+                        <span aria-hidden="true">✦</span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </header>

@@ -10,6 +10,7 @@ export interface AccountOperation {
   metricIds: string[];
   observations: string[];
   boundary: string;
+  images?: { src: string; alt: string }[];
 }
 
 export const ACCOUNT_OPERATIONS: AccountOperation[] = [
@@ -29,6 +30,12 @@ export const ACCOUNT_OPERATIONS: AccountOperation[] = [
       '这里只陈述公开样本中的差异，不把它写成“调整选题后带来增长”的因果实验。',
     ],
     boundary: '只统计公开主页里同时可读浏览与点赞的笔记，不是账号历史全量或后台曝光；赞比是点赞÷浏览，不等于收藏率、留资率或成交率。',
+    images: [
+      { src: '/account-shots/edu-1.jpg', alt: '教育号「次元慢奏曲_（上学版）」小红书主页笔记列表截图' },
+      { src: '/account-shots/edu-2.jpg', alt: '小红书笔记《家教清醒：时薪教我别当圣母》截图' },
+      { src: '/account-shots/edu-3.jpg', alt: '小红书笔记《家教四年血泪总结：立规矩才是硬道理》截图' },
+      { src: '/account-shots/edu-4.jpg', alt: '小红书笔记《备课时间这样分配》截图' },
+    ],
   },
   {
     id: 'xhs-interest',
@@ -46,6 +53,12 @@ export const ACCOUNT_OPERATIONS: AccountOperation[] = [
       '流量担当与互动担当可以是不同内容：最高浏览的一篇，不代表整个账号的互动质量。',
     ],
     boundary: '仅统计公开主页中同时可读浏览与点赞的笔记，不含私密笔记与未显示完整数据的条目；样本观察不等于关注转化或平台推荐机制的因果结论。',
+    images: [
+      { src: '/account-shots/interest-1.jpg', alt: '兴趣号「酒酒酒」小红书主页笔记列表截图' },
+      { src: '/account-shots/interest-2.jpg', alt: '兴趣号「酒酒酒」小红书主页笔记列表截图，展示影视、绘画与游戏相关内容' },
+      { src: '/account-shots/interest-3.jpg', alt: '小红书笔记《真香 小米手环10使用体验》截图' },
+      { src: '/account-shots/interest-4.jpg', alt: '小红书视频《旧版低跟楼梯米白色开箱测评》截图' },
+    ],
   },
   {
     id: 'douyin',
@@ -63,6 +76,10 @@ export const ACCOUNT_OPERATIONS: AccountOperation[] = [
       '抖音公开页不展示单条获赞，因此不计算单条赞比，也不与小红书样本混算互动率。',
     ],
     boundary: '只统计公开可见作品的页面约数，不含私密作品或后台播放量；获赞与粉丝为主页当日显示值。“万”为页面约数，不补写精确到个位的播放量。',
+    images: [
+      { src: '/account-shots/douyin-1.jpg', alt: '抖音「次元慢奏曲_」公开作品列表截图' },
+      { src: '/account-shots/douyin-2.jpg', alt: '抖音公开作品《灵笼第二季收官大吉！》截图' },
+    ],
   },
 ];
 

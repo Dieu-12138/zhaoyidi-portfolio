@@ -152,6 +152,10 @@ assert.equal(await page.locator('.account-callout').count(), 0, '账号页合计
 assert.equal(await page.locator('.account-reports-section .section-aside').count(), 0, '三个账号标题旁的口径说明应已删除');
 assert.equal(await page.locator('.account-media-gallery').count(), 3, '三个账号右上角都应新增图片展示模块');
 assert.deepEqual(await page.locator('.account-media-gallery').evaluateAll((items) => items.map((el) => el.querySelectorAll('.account-media-slot').length)), [4, 4, 4], '每个账号应留四个图片空位');
+assert.deepEqual(await page.locator('.account-media-gallery').evaluateAll((items) => items.map((el) => el.querySelectorAll('img').length)), [4, 4, 2], '三个账号应分别显示 4、4、2 张对应截图，短视频号剩余两个空位');
+assert.equal(await page.locator('.account-hero .page-hero-stamp').count(), 0, '账号页旧圆形印章应已替换');
+assert.equal(await page.locator('.account-hero .page-hero-art > img').count(), 1, '账号页应使用艺术拼贴背景印章');
+assert.equal(await page.locator('.account-media-gallery a.is-filled[href]').count(), 10);
 assert.ok((await page.locator('.account-summary-section').innerText()).includes('90 万'), '账号总览指标应显示 90 万');
 assert.equal((await page.locator('.account-summary-section').innerText()).includes('81.3'), false, '账号总览不应再显示旧的 81.3 万');
 await page.goto(preview + '/about/', { waitUntil: 'networkidle' });
@@ -228,6 +232,8 @@ assert.equal((await page.locator('.direction-hero h1').innerText()).trim(), '把
 assert.deepEqual((await page.locator('.aside-points strong').allTextContents()).map((text) => text.trim()), ['能运行', '可复用', '可保存']);
 assert.equal(await page.locator('.flagship-section .section-aside').count(), 0, 'AI 方向旗舰区旁注应已删除');
 assert.equal(await page.locator('.contact-section .btn-primary').getAttribute('href'), 'https://mail.163.com/');
+assert.equal((await page.locator('.contact-section .contact-panel p:not(.eyebrow)').innerText()).trim(), '可以先看看我的AI作品档案，再下载我的简历。');
+assert.equal((await page.locator('.contact-section .contact-panel').innerText()).includes('联系邮箱是唯一公开联系方式'), false);
 await page.goto(preview + '/work/dsh-boss-autopilot/', { waitUntil: 'networkidle' });
 const dshProjectText = await page.locator('main').innerText();
 assert.equal(await page.locator('.story-quote').filter({ hasText: '口径说明' }).count(), 0, 'DSH 项目口径说明引用块应已删除');
@@ -318,6 +324,13 @@ for (const target of visited) {
 console.log(`✓ 静态站 ${visited.size} 个站内链接全部 200`);
 
 await page.goto(preview + '/resume/', { waitUntil: 'networkidle' });
+assert.equal((await page.locator('.page-hero h1').innerText()).trim(), '对我某方面感兴趣的话，可以下载我对应的简历哦');
+assert.equal(await page.locator('.page-hero .page-lede').count(), 0, '简历页旧介绍段应已删除');
+assert.equal((await page.locator('main').innerText()).includes('两份简历事实同源'), false);
+assert.equal((await page.locator('main').innerText()).includes('关于公开版本'), false, '简历页关于公开版本模块应已删除');
+assert.equal(await page.locator('.resume-privacy').count(), 0);
+assert.equal(await page.locator('.page-hero .page-hero-stamp').count(), 0, '简历页旧 PDF 圆形印章应已替换');
+assert.equal(await page.locator('.page-hero .page-hero-art > img').count(), 1, '简历页应使用艺术拼贴背景印章');
 assert.equal(await page.locator('.resume-card').count(), 2, '简历页应只保留两份简历');
 assert.equal(await page.locator('#teaching').count(), 0, '初高中数学教师方向简历应已删除');
 const resumeCardTexts = await page.locator('.resume-card').allInnerTexts();

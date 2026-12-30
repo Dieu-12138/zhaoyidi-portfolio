@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import StarDivider from '../components/StarDivider.astro';
 import { readDraftStore, readPublishedStore } from '../lib/store';
 import { estimateSizeLabel, formatDate, getResumeMedia } from '../lib/media-utils';
 import { DIRECTION_LABELS } from '../lib/types';
@@ -24,13 +23,15 @@ const cards = resumes.map((resume) => ({ resume, media: getResumeMedia(store, re
     <div class="container page-hero-inner">
       <div>
         <p class="eyebrow">Resume Library</p>
-        <h1>选择你的招聘方向。</h1>
-        <p class="page-lede">两份简历事实同源，只调整证据顺序、重点与措辞，不是两套不同的经历。公开PDF版本不展示手机号，公开联系方式仅邮箱。</p>
+        <h1>对我某方面感兴趣的话，可以下载我对应的简历哦</h1>
       </div>
-      <div class="page-hero-stamp" aria-hidden="true">
-        <span>02</span>
-        <strong>PDF</strong>
-        <small>TWO FOCUSES</small>
+      <div class="page-hero-art" aria-hidden="true">
+        <img src="/art/resume-stamp.jpg" alt="" width="720" height="720" decoding="async" />
+        <div class="page-hero-art-copy">
+          <span>02</span>
+          <strong>PDF</strong>
+          <small>TWO FOCUSES</small>
+        </div>
       </div>
     </div>
   </section>
@@ -69,14 +70,6 @@ const cards = resumes.map((resume) => ({ resume, media: getResumeMedia(store, re
         ))}
       </div>
 
-      <div class="resume-privacy glass-card">
-        <span class="resume-privacy-star" aria-hidden="true">✦</span>
-        <div>
-          <h2>关于公开版本</h2>
-          <p>两份公开 PDF 均从最新量化终稿导出，并移除了手机号，只保留邮箱作为公开联系方式。网站其他页面同样不展示手机号、微信或二维码。需要联系时，请发邮件至 <a href="https://mail.163.com/" target="_blank" rel="noopener noreferrer">{store.site.emailPublic}</a>。</p>
-        </div>
-      </div>
-      <StarDivider compact />
     </div>
   </section>
 </Layout>
