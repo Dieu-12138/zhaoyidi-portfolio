@@ -81,7 +81,7 @@ test('项目右侧展示媒体的类型与使用登记', () => {
   assert.equal(item?.href, '/work/dsh-boss-autopilot/');
 });
 
-test('核心数字保持来源原值，不自行改写', () => {
+test('核心数字与 FitETF 归属口径正确', () => {
   const metric = (id) => seed.metrics.find((m) => m.id === id);
   assert.equal(metric('m-boss-confirmed').value, '156 次');
   assert.equal(metric('m-boss-refresh').value, '9 个 · 27 秒');
@@ -92,7 +92,10 @@ test('核心数字保持来源原值，不自行改写', () => {
   assert.equal(metric('m-glow-backoff').value, '1.5 → 30 秒');
   assert.equal(metric('m-teach-count').value, '20+ 份');
   assert.equal(metric('m-teach-english').value, '约 50→90');
-  assert.match(metric('m-fit-r2').note, /项目 \/ 团队模型结果/);
+  assert.match(metric('m-fit-r2').note, /该结果来自我构建的模型/);
+  assert.doesNotMatch(metric('m-fit-r2').note, /团队|个人独立建模/);
+  assert.equal(metric('m-matrix-views').value, '90 万');
+  assert.equal(seed.projects.find((p) => p.id === 'proj-fit-etf').role, '项目负责人');
   assert.match(metric('m-ar-validation').note, /在设定像素容差内。$/);
   assert.doesNotMatch(metric('m-ar-validation').note, /教学演示|临床准确率/);
   assert.match(metric('m-teach-english').note, /本人.*自述/);

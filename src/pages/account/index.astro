@@ -17,7 +17,7 @@ const reports = ACCOUNT_OPERATIONS.map((account) => ({
     .map((id) => getMetric(store, id))
     .filter((metric): metric is Metric => Boolean(metric)),
 }));
-const summaryNote = getMetric(store, 'm-matrix-views')?.note;
+const gallerySlots = [0, 1, 2, 3];
 ---
 
 <Layout
@@ -37,7 +37,6 @@ const summaryNote = getMetric(store, 'm-matrix-views')?.note;
         <div>
           <p class="eyebrow">Account Operations</p>
           <h1>个人账号运营成果</h1>
-          <p class="page-lede">小红书双号与抖音的公开主页样本：用浏览、点赞与赞比复盘选题和表达，也把每一个数字的口径与边界写清楚。</p>
         </div>
         <div class="page-hero-stamp" aria-hidden="true">
           <span>03</span>
@@ -55,12 +54,6 @@ const summaryNote = getMetric(store, 'm-matrix-views')?.note;
           {summaryMetrics.map((metric) => <MetricCard metric={metric} variant="hero" />)}
         </div>
       )}
-      {summaryNote && (
-        <div class="account-callout glass-card">
-          <span class="account-callout-star" aria-hidden="true">✦</span>
-          <p><strong>合计口径：</strong>{summaryNote}</p>
-        </div>
-      )}
     </div>
   </section>
 
@@ -71,7 +64,6 @@ const summaryNote = getMetric(store, 'm-matrix-views')?.note;
           <p class="eyebrow">By Account</p>
           <h2>三个账号，分别看数据。</h2>
         </div>
-        <p class="section-aside">从公开样本里找规律，也保留每一个口径限制。</p>
       </div>
       <div class="account-report-list">
         {reports.map((report, index) => (
@@ -84,6 +76,13 @@ const summaryNote = getMetric(store, 'm-matrix-views')?.note;
               </div>
               <div class="experience-head-side">
                 <span class="account-report-index">0{index + 1} / 0{reports.length}</span>
+                <div class="account-media-gallery" role="group" aria-label={`${report.title} 图片展示区，预留四个图片空位`}>
+                  {gallerySlots.map((slot) => (
+                    <div class="account-media-slot" aria-label={`图片空位 ${slot + 1}`}>
+                      <span aria-hidden="true">✦</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </header>
             <div class="experience-layout account-report-body">

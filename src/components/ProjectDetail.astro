@@ -273,7 +273,7 @@ const teamWord = project.teamType === 'independent' ? '个人项目' : '团队�
           ))}
         </div>
         {(project.personalContribution || project.teamBoundary) && (
-          <div class="boundary-grid">
+          <div class:list={['boundary-grid', { 'boundary-grid-single': !project.teamBoundary || !project.personalContribution }]}>
             {project.personalContribution && (
               <div class="boundary-card">
                 <p class="eyebrow">My Part</p>
