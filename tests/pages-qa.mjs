@@ -43,6 +43,7 @@ for (const width of widths) {
     assert.equal(state.phoneLeak, false, `${route} @${width} phone leak`);
     assert.equal(state.previewRibbon, false, `${route} @${width} admin ribbon leaked`);
     assert.equal(state.canonical, `${siteUrl}${route}`, `${route} canonical`);
+    assert.equal(await page.locator('a[href^="mailto:"]').count(), 0, `${route} 不应再有 mailto 链接，应直接打开网易邮箱网页版`);
     if (width === 1440) {
       assert.deepEqual((await page.locator('.main-nav .nav-link').allTextContents()).map((text) => text.trim()), ['首页', '关于我', '实习经历', '个人AI方向作品', '个人账号运营成果', '简历']);
       if (route === '/') {
