@@ -155,6 +155,8 @@ assert.deepEqual(await page.locator('.account-media-gallery').evaluateAll((items
 assert.deepEqual(await page.locator('.account-media-gallery').evaluateAll((items) => items.map((el) => el.querySelectorAll('img').length)), [4, 4, 2], '三个账号应分别显示 4、4、2 张对应截图，短视频号剩余两个空位');
 assert.equal(await page.locator('.account-hero .page-hero-stamp').count(), 0, '账号页旧圆形印章应已替换');
 assert.equal(await page.locator('.account-hero .page-hero-art > img').count(), 1, '账号页应使用艺术拼贴背景印章');
+assert.equal(await page.locator('.account-hero .page-hero-art-copy').count(), 0, '账号页艺术印章圆心里不应再有文字');
+assert.equal((await page.locator('.account-hero .page-hero-art').innerText()).trim(), '', '账号页艺术印章应为纯拼贴图案');
 assert.equal(await page.locator('.account-media-gallery a.is-filled[href]').count(), 10);
 assert.ok((await page.locator('.account-summary-section').innerText()).includes('90 万'), '账号总览指标应显示 90 万');
 assert.equal((await page.locator('.account-summary-section').innerText()).includes('81.3'), false, '账号总览不应再显示旧的 81.3 万');
@@ -331,6 +333,8 @@ assert.equal((await page.locator('main').innerText()).includes('关于公开版�
 assert.equal(await page.locator('.resume-privacy').count(), 0);
 assert.equal(await page.locator('.page-hero .page-hero-stamp').count(), 0, '简历页旧 PDF 圆形印章应已替换');
 assert.equal(await page.locator('.page-hero .page-hero-art > img').count(), 1, '简历页应使用艺术拼贴背景印章');
+assert.equal(await page.locator('.page-hero .page-hero-art-copy').count(), 0, '简历页艺术印章圆心里不应再有文字');
+assert.equal((await page.locator('.page-hero .page-hero-art').innerText()).trim(), '', '简历页艺术印章应为纯拼贴图案');
 assert.equal(await page.locator('.resume-card').count(), 2, '简历页应只保留两份简历');
 assert.equal(await page.locator('#teaching').count(), 0, '初高中数学教师方向简历应已删除');
 const resumeCardTexts = await page.locator('.resume-card').allInnerTexts();
