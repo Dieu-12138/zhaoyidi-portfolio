@@ -373,6 +373,7 @@ export default function AdminApp() {
               onSelect={setActiveProjectId}
               onPreview={(path) => { void openPreview(path); }}
               onPublishProject={(id) => { void handlePublishProject(id); }}
+              upload={upload}
               busy={Boolean(busy)}
             />
           )}

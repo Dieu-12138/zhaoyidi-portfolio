@@ -159,7 +159,7 @@ const aboutResumes = resumes.filter((resume) => resume.direction !== 'teaching')
             <h3>{store.site.emailPublic}</h3>
             <p>如果岗位方向匹配，欢迎直接发邮件说明来意；也可以先下载对应方向的简历。</p>
           </div>
-          <a class="btn btn-primary" href={`mailto:${store.site.emailPublic}`}>发邮件 <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-primary" href="https://mail.163.com/" target="_blank" rel="noopener noreferrer">发邮件 <span aria-hidden="true">↗</span></a>
         </div>
         <div class="about-resume-links">
           {aboutResumes.map((resume) => {

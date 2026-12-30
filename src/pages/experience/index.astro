@@ -69,7 +69,7 @@ const heroMedia = heroMediaCandidate && heroMediaCandidate.status === 'ready' &&
     <div class="container">
       <nav class="anchor-pills" aria-label="经历页内导航">
         {experiences.map((exp, index) => (
-          <a class="filter-pill" href={`#${exp.slug}`}><span>0{index + 1}</span> {index === 0 ? '厚载 AI 实习' : '教学经历'}</a>
+          <a class="filter-pill" href={`#${exp.slug}`}><span>0{index + 1}</span> {index === 0 ? '上海厚载 前端开发实习生' : '教学经历'}</a>
         ))}
       </nav>
     </div>
@@ -221,36 +221,46 @@ const heroMedia = heroMediaCandidate && heroMediaCandidate.status === 'ready' &&
               <p class="story-lede">{exp.outputs}</p>
             </section>
 
-            <section class="exp-section">
-              <div class="boundary-grid">
-                <div class="boundary-card">
-                  <p class="eyebrow">My Part</p>
-                  <h3>个人贡献</h3>
-                  <p>{exp.personalContribution}</p>
-                </div>
-                <div class="boundary-card boundary-team">
-                  <p class="eyebrow">Scope</p>
-                  <h3>边界与口径</h3>
-                  <p>{exp.teamBoundary}</p>
-                </div>
-              </div>
-              <div class="review-card exp-limitation">
-                <h3>限制与说明</h3>
-                <p>{exp.limitations}</p>
-              </div>
-            </section>
+            {(exp.personalContribution || exp.teamBoundary || exp.limitations) && (
+              <section class="exp-section">
+                {(exp.personalContribution || exp.teamBoundary) && (
+                  <div class:list={['boundary-grid', { 'boundary-grid-single': !exp.personalContribution || !exp.teamBoundary }]}>
+                    {exp.personalContribution && (
+                      <div class="boundary-card">
+                        <p class="eyebrow">My Part</p>
+                        <h3>个人贡献</h3>
+                        <p>{exp.personalContribution}</p>
+                      </div>
+                    )}
+                    {exp.teamBoundary && (
+                      <div class="boundary-card boundary-team">
+                        <p class="eyebrow">Scope</p>
+                        <h3>边界与口径</h3>
+                        <p>{exp.teamBoundary}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {exp.limitations && (
+                  <div class="review-card exp-limitation">
+                    <h3>限制与说明</h3>
+                    <p>{exp.limitations}</p>
+                  </div>
+                )}
+              </section>
+            )}
           </div>
         </article>
       );
     })}
   </div>
 
-  <section class="section section-tight">
+  <section class="section section-tight experience-next-section">
     <div class="container">
       <div class="contact-panel">
         <div>
           <p class="eyebrow">Next</p>
-          <h2>想继续看我的完整作品与运营成果？</h2>
+          <h2>想继续看我的完整作品与账号运营成果？</h2>
         </div>
         <div class="contact-actions">
           <a class="btn btn-primary" href="/ai/">查看代表作品 <span aria-hidden="true">→</span></a>

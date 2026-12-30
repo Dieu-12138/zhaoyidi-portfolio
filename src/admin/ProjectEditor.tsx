@@ -1,5 +1,7 @@
-import type { ActionItem, Block, GalleryItem, LinkItem, Metric, Project, Store, VideoItem } from '../lib/types';
+import { useState } from 'react';
+import type { ActionItem, Block, GalleryItem, LinkItem, MediaAsset, Metric, Project, Store, VideoItem } from '../lib/types';
 import { WORK_CATEGORIES } from '../lib/types';
+import { getProjectHeroMediaKind } from '../lib/project-hero-media';
 import { moveBy, uid } from './client';
 import GalleryItemsEditor from './GalleryItemsEditor';
 import MediaSelect from './MediaSelect';
@@ -16,6 +18,7 @@ interface Props {
   onDelete: (id: string) => void;
   onPreview: (path: string) => void;
   onPublishProject: (id: string) => void;
+  upload: (file: File, kind: 'image' | 'video' | 'pdf', replaceId?: string) => Promise<MediaAsset>;
   busy?: boolean;
 }
 
@@ -53,8 +56,11 @@ export default function ProjectEditor({
   onDelete,
   onPreview,
   onPublishProject,
+  upload,
   busy = false,
 }: Props) {
+  const [heroBusy, setHeroBusy] = useState(false);
+  const [heroError, setHeroError] = useState('');
   const project = store.projects.find((item) => item.id === projectId);
   if (!project) {
     return (
@@ -69,6 +75,31 @@ export default function ProjectEditor({
     const target = draft.projects.find((item) => item.id === project.id);
     if (target) fn(target);
   });
+
+  const heroMediaKind = getProjectHeroMediaKind(project.id);
+  const heroKindLabel = heroMediaKind === 'video' ? '演示视频' : '展示图片';
+  const heroMedia = project.heroMediaId ? store.media.find((item) => item.id === project.heroMediaId) : undefined;
+
+  const handleHeroUpload = async (file: File | undefined) => {
+    if (!file) return;
+    const valid = heroMediaKind === 'video'
+      ? file.type.startsWith('video/') || /\.(mp4|webm)$/i.test(file.name)
+      : file.type.startsWith('image/') || /\.(jpe?g|png|webp|avif)$/i.test(file.name);
+    if (!valid) {
+      setHeroError(heroMediaKind === 'video' ? '请选择 MP4 / WebM 视频文件。' : '请选择图片文件（JPG / PNG / WebP / AVIF）。');
+      return;
+    }
+    setHeroBusy(true);
+    setHeroError('');
+    try {
+      const media = await upload(file, heroMediaKind);
+      patch((p) => { p.heroMediaId = media.id; });
+    } catch (error) {
+      setHeroError((error as Error).message || '上传失败');
+    } finally {
+      setHeroBusy(false);
+    }
+  };
 
   const patchMetric = (metricId: string, changes: Partial<Metric>) => update((draft) => {
     const metric = draft.metrics.find((item) => item.id === metricId);
@@ -227,6 +258,41 @@ export default function ProjectEditor({
               ))}
             </div>
           </div>
+        </div>
+      </AdminSection>
+
+      <AdminSection title="右侧展示模块" eyebrow="01B · Side Media" defaultOpen>
+        <p className="adm-section-help">
+          {heroMediaKind === 'video'
+            ? '显示在项目详情页首屏右侧。上传 MP4 / WebM 演示视频，访客点击播放按钮即可观看。'
+            : '显示在项目详情页首屏右侧。这个项目的模块类型是展示图片，请上传一张项目图片。'}
+        </p>
+        <div className="adm-form-grid">
+          <div className="adm-field-full">
+            <Field label={heroKindLabel}>
+              <MediaSelect store={store} value={project.heroMediaId} kinds={[heroMediaKind]} onChange={(id) => patch((p) => { p.heroMediaId = id; })} />
+            </Field>
+          </div>
+          <div className="adm-field-full adm-upload-row">
+            <label className="adm-button adm-button-primary adm-button-small adm-file-button">
+              {heroBusy ? '上传中…' : heroMedia ? `替换${heroKindLabel}` : `上传${heroKindLabel}`}
+              <input
+                type="file"
+                accept={heroMediaKind === 'video' ? 'video/mp4,video/webm,.mp4,.webm' : 'image/jpeg,image/png,image/webp,image/avif,.jpg,.jpeg,.png,.webp,.avif'}
+                disabled={heroBusy}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.currentTarget.value = '';
+                  void handleHeroUpload(file);
+                }}
+              />
+            </label>
+            {heroMedia && (
+              <Button variant="ghost" className="adm-button-small" onClick={() => patch((p) => { p.heroMediaId = undefined; })}>清除右侧媒体</Button>
+            )}
+            <span className="adm-field-hint">上传成功后记得保存草稿 / 发布站点。</span>
+          </div>
+          {heroError && <div className="adm-inline-error adm-field-full">{heroError}</div>}
         </div>
       </AdminSection>
 

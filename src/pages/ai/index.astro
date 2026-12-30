@@ -25,7 +25,7 @@ const relatedExperiences = direction.relatedExperienceIds
 const skills = direction.skillGroupIds
   .map((id) => store.profile.skillsGroups.find((group) => group.id === id))
   .filter((group): group is NonNullable<typeof group> => Boolean(group));
-const asidePoints = ['可运行', '可停下', '留痕迹'];
+const asidePoints = ['能运行', '可复用', '可保存'];
 ---
 
 <Layout
@@ -80,7 +80,6 @@ const asidePoints = ['可运行', '可停下', '留痕迹'];
             <p class="eyebrow">Flagship Case</p>
             <h2 id="flagship-title">先把最重复的流程做成工具。</h2>
           </div>
-          <p class="section-aside">从正在投递的校招场景出发，关注可控、可查与不过度自动化。</p>
         </div>
         <ProjectCard project={mainProject} store={store} variant="flagship" from="ai" />
       </div>
@@ -155,7 +154,7 @@ const asidePoints = ['可运行', '可停下', '留痕迹'];
           <p>联系邮箱是唯一公开联系方式。也可以先下载 AI 方向简历。</p>
         </div>
         <div class="contact-actions">
-          <a class="btn btn-primary" href={`mailto:${store.site.emailPublic}`}>{store.site.emailPublic} <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-primary" href="https://mail.163.com/" target="_blank" rel="noopener noreferrer">{store.site.emailPublic} <span aria-hidden="true">↗</span></a>
           {resumeMedia && (
             <a class="btn btn-secondary" href="/download/resume/ai" download={resumeMedia.originalName}>下载简历 PDF <span aria-hidden="true">↓</span></a>
           )}

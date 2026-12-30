@@ -11,6 +11,7 @@ export function collectMediaUsage(store: Store): MediaUsage[] {
   for (const project of store.projects) {
     const href = `/work/${project.slug}/`;
     add(project.coverMediaId, `项目封面 · ${project.title}`, href, 'coverMediaId');
+    add(project.heroMediaId, `项目右侧展示媒体 · ${project.title}`, href, 'heroMediaId');
     for (const action of project.actions) add(action.mediaId, `关键动作 · ${project.title}`, href, `actions.${action.id}.mediaId`);
     for (const block of project.blocks) {
       if (block.type === 'image') add(block.mediaId, `正文单图 · ${project.title}`, href, `blocks.${block.id}.mediaId`);

@@ -1,4 +1,4 @@
-import type { Project, Store } from '../lib/types';
+import type { MediaAsset, Project, Store } from '../lib/types';
 import { moveBy, uid } from './client';
 import ProjectEditor from './ProjectEditor';
 import { Button, EmptyNote, MiniButton, Pill } from './ui';
@@ -10,6 +10,7 @@ interface Props {
   onSelect: (id: string | null) => void;
   onPreview: (path: string) => void;
   onPublishProject: (id: string) => void;
+  upload: (file: File, kind: 'image' | 'video' | 'pdf', replaceId?: string) => Promise<MediaAsset>;
   busy?: boolean;
 }
 
@@ -46,7 +47,7 @@ function blankProject(order: number): Project {
   };
 }
 
-export default function ProjectsPanel({ store, update, selectedId, onSelect, onPreview, onPublishProject, busy }: Props) {
+export default function ProjectsPanel({ store, update, selectedId, onSelect, onPreview, onPublishProject, upload, busy }: Props) {
   const sorted = [...store.projects].sort((a, b) => a.workOrder - b.workOrder);
 
   if (selectedId) {
@@ -60,6 +61,7 @@ export default function ProjectsPanel({ store, update, selectedId, onSelect, onP
         onDelete={(id) => deleteProject(id, store.projects.find((p) => p.id === id)?.title || '这个项目', update, onSelect)}
         onPreview={onPreview}
         onPublishProject={onPublishProject}
+        upload={upload}
         busy={busy}
       />
     );

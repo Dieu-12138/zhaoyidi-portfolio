@@ -7,7 +7,7 @@ import VideoFacade from './VideoFacade.astro';
 import ProjectLinks from './ProjectLinks.astro';
 import StoryBlocks from './StoryBlocks.astro';
 import StarDivider from './StarDivider.astro';
-import type { DirectionKey, Project, Store } from '../lib/types';
+import type { DirectionKey, Project, Store, VideoItem } from '../lib/types';
 import {
   getDirection,
   getMediaById,
@@ -15,6 +15,7 @@ import {
   neighborsForProject,
 } from '../lib/store';
 import { getResumeMedia, largestVariant } from '../lib/media-utils';
+import { getProjectHeroMediaKind } from '../lib/project-hero-media';
 
 interface Props {
   project: Project;
@@ -34,6 +35,15 @@ const metrics = project.metricIds
   .filter((m): m is NonNullable<typeof m> => Boolean(m));
 const cover = getMediaById(store, project.coverMediaId);
 const hasCover = Boolean(cover && cover.status === 'ready' && cover.kind === 'image');
+const heroMediaKind = getProjectHeroMediaKind(project.id);
+const heroMediaCandidate = getMediaById(store, project.heroMediaId);
+const heroMedia = heroMediaCandidate && heroMediaCandidate.status === 'ready' && heroMediaCandidate.kind === heroMediaKind
+  ? heroMediaCandidate
+  : undefined;
+const heroVideo: VideoItem | undefined = heroMediaKind === 'video' && heroMedia
+  ? { id: `hero-video-${project.id}`, sourceType: 'media', mediaId: heroMedia.id, title: '项目演示视频', caption: '' }
+  : undefined;
+const hasRightMedia = Boolean(heroMedia || hasCover);
 const directLinks = project.links.filter((link) => link.url && !link.embed);
 const embedLinks = project.links.filter((link) => link.url && link.embed);
 const galleryItems = project.gallery.filter((item) => {
@@ -89,7 +99,7 @@ const teamWord = project.teamType === 'independent' ? '个人项目' : '团队�
         <a href={directionAvailable ? `/${contextKey}/` : '/work/'}>{contextLabel}</a><span aria-hidden="true">/</span>
         <span>{project.title}</span>
       </nav>
-      <div class:list={['project-hero-grid', { 'has-cover': hasCover }]}>
+      <div class:list={['project-hero-grid', { 'has-cover': hasRightMedia }]}>
         <div class="project-hero-copy">
           <div class="project-card-tags">
             {project.tags.map((tag) => <span class="tag">{tag}</span>)}
@@ -103,7 +113,18 @@ const teamWord = project.teamType === 'independent' ? '个人项目' : '团队�
           </dl>
           {directLinks.length > 0 && <ProjectLinks links={directLinks} only="chips" />}
         </div>
-        {hasCover && cover && (
+        {heroMedia && heroMediaKind === 'image' && (
+          <figure class="project-hero-media">
+            <MediaImage media={heroMedia} alt={heroMedia.alt || `${project.title} 展示图片`} sizes="(min-width: 1024px) 520px, 100vw" loading="eager" />
+            <figcaption>项目展示图片</figcaption>
+          </figure>
+        )}
+        {heroVideo && (
+          <div class="project-hero-media project-hero-video">
+            <VideoFacade video={heroVideo} store={store} />
+          </div>
+        )}
+        {!heroMedia && hasCover && cover && (
           <figure class="project-hero-media">
             <MediaImage media={cover} alt={cover.alt || `${project.title} 封面`} sizes="(min-width: 1024px) 520px, 100vw" loading="eager" />
             <figcaption>{cover.caption || '项目封面'}</figcaption>
@@ -323,10 +344,10 @@ const teamWord = project.teamType === 'independent' ? '个人项目' : '团队�
           <div>
             <p class="eyebrow">Contact</p>
             <h3>对这类项目有岗位或合作想聊？</h3>
-            <p>可以直接发邮件，我会看到。公开联系方式仅邮箱。</p>
+            <p>如果对我感兴趣的话，请联系我的邮箱吧~</p>
           </div>
           <div class="contact-actions">
-            <a class="btn btn-primary" href={`mailto:${store.site.emailPublic}`}>发邮件 <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-primary" href="https://mail.163.com/" target="_blank" rel="noopener noreferrer">发邮件 <span aria-hidden="true">↗</span></a>
             {resumeMedia && (
               <a class="btn btn-secondary" href={`/download/resume/${contextKey}`} download={resumeMedia.originalName}>下载对应简历 <span aria-hidden="true">↓</span></a>
             )}

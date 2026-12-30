@@ -107,7 +107,7 @@ const metrics = [
     value: '122 组 / 318 条',
     label: '内置英语易混词',
     summary: '每组 2–6 条；平均 2.61 条 / 组',
-    note: '解析 HTML 原始词库数组并逐组计数：122 组、318 条，每组 2–6 条，平均 2.61 条/组；没有真实用户测试、后台或对照实验，不写用户量、学习提分率或留存率。',
+    note: '解析 HTML 原始词库数组并逐组计数：122 组、318 条，每组 2–6 条，平均 2.61 条/组。',
     attribution: '独立交付成品',
     sourceRef: '量化成果证据表 §1；AI 应用开发简历；STAR 素材库 02',
     sourceQuote: '内置词库 122 组、318 条英文词条；每组规模 2–6 条；平均 2.61 条/组',
@@ -118,7 +118,7 @@ const metrics = [
     value: '761 行',
     label: '单文件原生 Web 应用',
     summary: '40,946 字节；零后端依赖',
-    note: '交付 1 个自包含 HTML 单文件：761 行、40,946 字节（约 41KB），纯前端、零后端依赖。代码规模是交付物事实，不是产品成效。',
+    note: '交付 1 个自包含 HTML 单文件：761 行、40,946 字节（约 41KB），纯前端、零后端依赖。',
     attribution: '独立交付成品',
     sourceRef: '量化成果证据表 §1',
     sourceQuote: '1个自包含 HTML，761 行，40,946 字节（约41KB）',
@@ -862,7 +862,7 @@ const directions = [
     navLabel: 'AI 方向',
     available: true,
     eyebrow: '方向 01 · AI × 自动化',
-    heroTitle: '把重复流程，做成能运行、能停下、留痕迹的本地工具。',
+    heroTitle: '把重复流程，做成能运行、可复用、可保存的本地工具。',
     heroIntro: '我是赵一迪，上海理工大学数据科学与大数据技术本科生。做过 DeepSeek Harness 本地插件、MediaPipe 手部关键点交互与基金数据治理，关注工具是否真的运行、结果是否能被验证。',
     cardTitle: 'AI 应用开发 / 自动化工具开发',
     cardLine: '把重复流程做成能运行、能暂停、可核验的本地工具，也把模型和数据口径讲清楚。',
@@ -928,7 +928,6 @@ const directions = [
 const resumes = [
   { id: 'resume-ai', direction: 'ai', title: 'AI 应用开发 / 自动化工具开发', mediaId: 'pdf-ai', description: '优先呈现 DSH 本地插件、AR 交互、FitETF 数据工程与 Hello Kitty。' },
   { id: 'resume-media', direction: 'media', title: '新媒体运营 / 内容运营', mediaId: 'pdf-media', description: '优先呈现厚载实习、个人账号矩阵与 Hello Kitty 内容产品化。' },
-  { id: 'resume-teaching', direction: 'teaching', title: '初高中数学教师 / 教育方向', mediaId: 'pdf-teaching', description: '优先呈现教学经历、英语提分案例、其他原始结果与学科功底。' },
 ];
 
 const media = [
@@ -1029,7 +1028,7 @@ export function buildSeed() {
         { name: '计算机等级考试通过' },
         { name: '数学教师资格笔试通过', detail: '面试备考中（未取得教师资格证）' },
         { name: '普通话二级甲等', detail: '90.6 分' },
-        { name: 'C2 驾照' },
+        { name: 'C1 驾照' },
       ],
       competitions: [
         { name: '全国中学生物理竞赛三等奖', detail: '资料未注明奖项级别' },

@@ -256,7 +256,7 @@ function checkOutput() {
   if (fs.existsSync(path.join(outDir, 'admin')) || fs.existsSync(path.join(outDir, 'api'))) {
     problems.push('输出目录不应包含 admin/ 或 api/');
   }
-  for (const target of ['resumes/resume-ai.pdf', 'resumes/resume-media.pdf', 'resumes/resume-teaching.pdf']) {
+  for (const target of (store.resumes || []).map((resume) => `resumes/resume-${resume.direction}.pdf`)) {
     if (!fs.existsSync(path.join(outDir, target))) problems.push(`缺少 ${target}`);
   }
   if (problems.length) fail(`静态导出自检失败：\n${problems.join('\n')}`);

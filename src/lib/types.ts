@@ -116,6 +116,8 @@ export interface Project {
   tags: string[];
   categories: string[];
   coverMediaId?: string;
+  /** 项目详情页首屏右侧的演示视频或展示图片。 */
+  heroMediaId?: string;
   metricIds: string[];
   challenge: {
     problem: string;

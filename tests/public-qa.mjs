@@ -93,12 +93,12 @@ for (const href of links) {
 }
 console.log(`✓ 内部链接全部 200（${links.size} 个唯一地址）`);
 
-// 三份简历公开版：下载可用、不含手机号文本
+// 两份简历公开版：下载可用、不含手机号文本
 const publishedStore = JSON.parse(fs.readFileSync(new URL('../data/published/current.json', import.meta.url), 'utf8'));
 const resumeFiles = publishedStore.resumes
   .map((resume) => publishedStore.media.find((media) => media.id === resume.mediaId)?.filePath)
   .filter(Boolean);
-assert.equal(resumeFiles.length, 3, '发布快照中应有三份可用简历 PDF');
+assert.equal(resumeFiles.length, 2, '发布快照中应有两份可用简历 PDF');
 for (const file of resumeFiles) {
   const response = await page.request.get(`${base}/media/${file}`);
   assert.equal(response.status(), 200);
@@ -106,10 +106,10 @@ for (const file of resumeFiles) {
   assert.equal(buffer.subarray(0, 5).toString(), '%PDF-');
 }
 await page.goto(base + '/resume/', { waitUntil: 'domcontentloaded' });
-assert.equal(await page.locator('a.resume-download').count(), 3, '三份简历均应可下载');
+assert.equal(await page.locator('a.resume-download').count(), 2, '两份简历均应可下载');
 assert.equal(await page.locator('a.resume-download').evaluateAll((links) => links.every((link) => (link.getAttribute('href') || '').startsWith('/download/resume/'))), true);
 assert.ok(!/(?<!\d)1[3-9]\d[ -]?\d{4}[ -]?\d{4}(?!\d)/.test(await page.locator('body').innerText()));
-console.log('✓ 三份公开版简历下载与公开联系方式仅邮箱');
+console.log('✓ 两份公开版简历下载与公开联系方式仅邮箱');
 
 // SEO 与 noindex
 await page.goto(base + '/', { waitUntil: 'domcontentloaded' });

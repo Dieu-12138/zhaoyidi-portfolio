@@ -5,6 +5,7 @@ import { validateStore } from '../src/lib/validate.ts';
 import { sanitizeRichHtml } from '../src/lib/sanitize.ts';
 import { ACCOUNT_OPERATIONS, accountAnchor } from '../src/lib/account-operations.ts';
 import { collectMediaUsage } from '../src/lib/usage.ts';
+import { getProjectHeroMediaKind } from '../src/lib/project-hero-media.ts';
 
 const seed = buildSeed();
 const text = JSON.stringify(seed);
@@ -17,7 +18,7 @@ test('初始项目、经历、方向与简历数量符合第一阶段范围', ()
   assert.equal(seed.projects.length, 5);
   assert.ok(seed.projects.every((p) => p.status === 'published'));
   assert.equal(seed.experiences.length, 2);
-  assert.equal(seed.resumes.length, 3);
+  assert.equal(seed.resumes.length, 2);
   assert.equal(seed.directions.filter((d) => d.available).length, 1);
   assert.equal(seed.directions.find((d) => d.id === 'ai').available, true);
   assert.deepEqual(seed.media.map((m) => m.kind), ['pdf', 'pdf', 'pdf']);
@@ -64,6 +65,20 @@ test('实习经历首屏主图与产品详情图会登记到媒体使用', () =>
   assert.equal(gallery?.id, 'gallery-test-media');
   assert.equal(gallery?.href, '/experience/product/');
   assert.ok(gallery?.label.includes('02 删除单词'));
+});
+
+test('项目右侧展示媒体的类型与使用登记', () => {
+  assert.equal(getProjectHeroMediaKind('proj-dsh-boss'), 'video');
+  assert.equal(getProjectHeroMediaKind('proj-fit-etf'), 'image');
+  const store = structuredClone(seed);
+  const project = store.projects.find((item) => item.id === 'proj-dsh-boss');
+  assert.ok(project);
+  project.heroMediaId = 'hero-media-test';
+  const usage = collectMediaUsage(store);
+  const item = usage.find((entry) => entry.field === 'heroMediaId');
+  assert.ok(item, '缺少项目右侧展示媒体的使用登记');
+  assert.equal(item?.id, 'hero-media-test');
+  assert.equal(item?.href, '/work/dsh-boss-autopilot/');
 });
 
 test('核心数字保持来源原值，不自行改写', () => {

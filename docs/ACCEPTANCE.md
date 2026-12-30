@@ -1,4 +1,4 @@
-﻿# 验收清单与结果
+# 验收清单与结果
 
 验收日期：2026-12-27。环境：Windows、Node 24.22.3、Astro 5.18.2、真实 Microsoft Edge（Playwright Core 无头驱动）；移动端为 360/390/768 宽视口仿真，不是真机。
 
@@ -7,7 +7,7 @@
 | 项目 | 结果 | 证据 / 说明 |
 |---|---|---|
 | 构建 | 通过 | `npm run build` 完成；`tsc --noEmit` 通过 |
-| 单元测试 | 10/10 通过 | `npm test`：种子发布校验、5 个 AI 项目、指标引用、账号运营指标引用、经历页单主图与产品详情图媒体登记、核心数字口径、无手机号、富文本清洗、重复 slug、缺图组 alt/caption |
+| 单元测试 | 11/11 通过 | `npm test`：种子发布校验、5 个 AI 项目、指标引用、账号运营指标引用、经历页单主图与产品详情图媒体登记、项目右侧媒体登记、核心数字口径、无手机号、富文本清洗、重复 slug、缺图组 alt/caption |
 | 只读 HTTP 冒烟 | 通过 | `npm run smoke`；见 `docs/qa/` 与附录 |
 | 公开页响应式 | 通过 | 12 个路由 × 5 个宽度（360/390/768/1024/1440）共 60 次：无横向溢出、单 h1、图片 alt 完整、无手机号 |
 | 移动菜单 | 通过 | 打开、Esc 关闭、焦点回到菜单按钮 |
@@ -16,7 +16,7 @@
 | 内部链接 | 通过 | 公开页 19 个唯一站内地址全部 200（不含 mailto 与受保护后台地址） |
 | 404 / robots / sitemap / noindex | 通过 | 未知项目 404；robots 禁止 `/admin`、`/api`；sitemap 不含后台；后台/login 带 `X-Robots-Tag: noindex, nofollow` |
 | 未登录保护 | 通过 | `/admin` 302→登录；`/api/admin/draft` 401；未登录带 `?preview=1` 只读公开快照 |
-| 三份 PDF 公开下载 | 通过 | 三份均 200、为 `%PDF-`；PDF 文本层均含邮箱、不含手机号，元数据标题为「赵一迪｜公开版简历」 |
+| 两份 PDF 公开下载 | 通过 | 两份均 200、为 `%PDF-`；内容为最新上传的 AI 应用开发与新媒体运营版本 |
 | 后台登录/保存/发布会话 | 通过 | 真实浏览器完整端到端；日志见 [e2e-admin.log](qa/e2e-admin.log) |
 | 新项目草稿/回收站 | 通过 | 新建→保存→刷新仍在；回收站可恢复；公开作品页不出现草稿 |
 | 草稿/发布隔离 | 通过 | 保存草稿公开页不变；发布后公开页更新并跨刷新保留 |
@@ -32,7 +32,7 @@
 | 简历缺失空状态 | 通过 | 移除 AI 简历并发布：`/resume/` 显示「待上传」、下载按钮为 2 个；头部按钮改 `/resume/#ai` 且无无效 download（测试后已恢复） |
 | 公开临时预览 | 通过 | Tunnelmole：普通 Edge 无警告页打开首页，canonical 正确，无资源失败；浏览器 fetch 简历下载返回 232,872 字节 PDF；`web_fetch` 外部抓取首页成功 |
 | 内容归零 | 通过 | 端到端测试后从验收前备份恢复：5 个项目、3 份简历、3 个 PDF 媒体；`media/images`、`media/videos` 为空，无测试图/测试视频进入公开内容 |
-| GitHub Pages 静态导出（本机子路径仿真） | 通过 | 13 个公开路由 × 6 档宽度共 78 次：200、无溢出、单 h1、canonical 指向 GitHub Pages、图片已加载；移动菜单；筛选刷新保留；目录高亮；账号运营页三账号数据；产品详情页四张图按 01→04 展示；15 个站内链接 200；三份 PDF 正确；无 admin/API；见 [pages-qa.log](qa/pages-qa.log) |
+| GitHub Pages 静态导出（本机子路径仿真） | 通过 | 13 个公开路由 × 6 档宽度共 78 次：200、无溢出、单 h1、canonical 指向 GitHub Pages、图片已加载；移动菜单；筛选刷新保留；目录高亮；账号运营页三账号数据；产品详情页四张图按 01→04 展示；14 个站内链接 200；两份 PDF 正确；无 admin/API；见 [pages-qa.log](qa/pages-qa.log) |
 
 > E2E 日志末尾的 422、409 是**故意测试失败上传和删除被引用素材**产生的预期响应；不是未处理错误。测试脚本随后恢复数据、重启服务。
 
@@ -67,7 +67,7 @@
 
 - 导出命令：`npm run pages:export`；自检结果：13 个公开页面 + 404、3 份 PDF、267 个样式/字体/图片/视频资源，输出到 `dist-pages/`，未包含 `admin/`、`api/`、草稿或本地地址。
 - 静态预览地址：`http://127.0.0.1:4173/zhaoyidi-portfolio/`（`npm run pages:preview`），模拟 GitHub Pages 项目子路径。
-- 真实 Edge 检查：78 次页面检查全部通过；所有实际图片加载成功；所有 CSS/字体/氛围图请求成功；移动菜单 Esc 与焦点；筛选 `?field=data` 刷新保留；项目目录高亮；15 个站内链接全部 200；三份静态 PDF 各自正确并返回 `%PDF-`；robots/sitemap 指向 `https://dieu-12138.github.io/zhaoyidi-portfolio/`；不存在 `/admin`（404）。
+- 真实 Edge 检查：78 次页面检查全部通过；所有实际图片加载成功；所有 CSS/字体/氛围图请求成功；移动菜单 Esc 与焦点；筛选 `?field=data` 刷新保留；项目目录高亮；14 个站内链接全部 200；两份静态 PDF 各自正确并返回 `%PDF-`；robots/sitemap 指向 `https://dieu-12138.github.io/zhaoyidi-portfolio/`；不存在 `/admin`（404）。
 - `canonical` 已修复为保留 `SITE_URL` 的子路径；`srcset`、图组/灯箱 `href`、视频 `data-src`/`data-poster` 和媒体库文件复制均在导出脚本中处理。
 - 当前静态验收基于初始无项目媒体状态；媒体导出逻辑已实现，但新增图片/视频后仍建议先 `npm run pages:export && npm run pages:preview` 检查，再 `pages:publish`。
 - **尚未发生**：GitHub 远端 Actions 实际构建/部署；需要你执行 `git push` 并在仓库 Settings → Pages 选择 GitHub Actions。本机无法用你的 GitHub 登录状态代为点击。
@@ -95,6 +95,6 @@
 ## 5. 附：HTML 不公开手机号检查
 
 - 公开页面正文不出现手机号/微信号/二维码；公开 HTML 中邮箱出现为 `yd_zhao0916@163.com`（mailto 与页脚）。
-- 三份公开版 PDF 经 PyMuPDF 提取文本核对：均 `phone_digits=False`、`email=True`；文件字节数分别 232,872 / 200,544 / 195,820。
+- 两份公开版 PDF 为最新上传版本，已核对可下载；文件字节数分别 239,719 / 211,381。
 - 初始 `data/drafts/store.json` 与 `data/published/current.json` 中无手机号。
 - `tests/basic.test.mjs` 的“初始数据不包含公开手机号”断言为通过。

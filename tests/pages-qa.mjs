@@ -89,7 +89,8 @@ for (const width of widths) {
         assert.ok(accountTeasers[2].includes('数据来自10条公开作品'));
         const cardMoreTexts = await page.locator('.project-grid-home .project-card-more').evaluateAll((items) => items.map((item) => (item.textContent || '').replace(/\s+/g, ' ').trim()));
         assert.ok(cardMoreTexts.length > 0 && cardMoreTexts.every((text) => text === '查看该作品更多内容 →'), `代表作品卡片链接文案不对：${cardMoreTexts.join(' | ')}`);
-        assert.equal((await page.locator('.footer-intro').innerText()).trim(), 'AI 应用开发、内容运营的作品档案');
+        assert.equal((await page.locator('.footer-intro').innerText()).trim(), '欢迎查收我的这份 AI 应用开发、内容运营的作品档案');
+        assert.ok((await page.locator('.footer-bottom').innerText()).includes('如果对我感兴趣的话，请联系我的邮箱吧~'));
         const footerCols = page.locator('.footer-top .footer-col');
         const footerIndexLabels = (await footerCols.nth(0).locator('a').allTextContents()).map((text) => text.trim());
         assert.deepEqual(footerIndexLabels, ['关于我', '实习经历', 'AI作品档案', '账号运营']);
@@ -142,11 +143,20 @@ assert.ok(numericStyle.variant.includes('lining-nums') && numericStyle.variant.i
 for (const accountId of ['account-xhs-edu', 'account-xhs-interest', 'account-douyin']) {
   assert.equal(await page.locator('#' + accountId).count(), 1, `缺少账号区块 ${accountId}`);
 }
+assert.equal((await page.locator('.account-report').first().innerText()).includes('口径与边界'), false, '账号运营页口径与边界模块应已删除');
+assert.equal(await page.locator('.account-report .account-insight').count(), 3, '每个账号只保留一个样本观察模块');
+assert.equal(await page.locator('.account-report .account-insight-grid').first().evaluate((el) => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length), 1, '样本观察模块应横向占满整行');
 await page.goto(preview + '/about/', { waitUntil: 'networkidle' });
 assert.equal((await page.locator('.about-hero .page-lede').innerText()).trim(), '上海理工大学数据科学与大数据技术本科生，喜欢把想法做成可运行的工具，也在尝试账号和内容运营。');
 assert.equal((await page.locator('#story h2').innerText()).trim(), '做个简单的自我介绍啦~');
 assert.equal((await page.locator('#credentials h2').innerText()).trim(), '资格证书');
 assert.equal(await page.locator('#credentials .credential-card').count(), 1);
+assert.ok((await page.locator('#credentials').innerText()).includes('C1 驾照'));
+assert.equal((await page.locator('#credentials').innerText()).includes('C2 驾照'), false);
+assert.equal(await page.locator('.about-contact-panel .btn-primary').getAttribute('href'), 'https://mail.163.com/');
+const styleParas = await page.locator('.working-card p').evaluateAll((items) => items.map((item) => ({ whiteSpace: getComputedStyle(item).whiteSpace, text: item.textContent || '' })));
+assert.equal(styleParas.length, 3);
+assert.ok(styleParas.every((item) => item.whiteSpace === 'pre-line' && item.text.includes('\n\n')), '工作方式应分段显示');
 assert.equal((await page.locator('.about-side a[href="#story"]').innerText()).trim(), '自我介绍');
 assert.equal((await page.locator('.about-side a[href="#credentials"]').innerText()).trim(), '资格证书');
 assert.equal((await page.locator('.about-side').innerText()).includes('证书与竞赛'), false);
@@ -175,15 +185,19 @@ assert.equal(firstExperienceText.includes('独立负责小红书选题'), false,
 assert.equal(firstExperienceText.includes('私域承接'), false);
 const experienceTags = await firstExperience.locator('.tag').allTextContents();
 assert.deepEqual(experienceTags.map((tag) => tag.trim()), ['HTML / CSS / JavaScript', '交互设计', '学习工具', '本地存储', 'AI 应用开发']);
-assert.ok((await page.locator('.anchor-pills').innerText()).includes('厚载 AI 实习'));
+assert.ok((await page.locator('.anchor-pills').innerText()).replace(/\s+/g, ' ').includes('01 上海厚载 前端开发实习生'));
 const contactPanel = page.locator('.contact-panel');
-assert.equal((await contactPanel.locator('h2').innerText()).trim(), '想继续看我的完整作品与运营成果？');
+assert.equal((await contactPanel.locator('h2').innerText()).trim(), '想继续看我的完整作品与账号运营成果？');
 assert.equal(await contactPanel.locator('p:not(.eyebrow)').count(), 0, '底部引导说明段应已删除');
 assert.equal((await contactPanel.innerText()).includes('可以继续查看代表作品，或直接进入简历页选择对应方向的材料。'), false);
 assert.equal((await contactPanel.locator('.contact-actions a').last().innerText()).replace(/\s+/g, ' ').trim(), '查看运营成果 →');
 assert.equal(await contactPanel.locator('.contact-actions a').last().getAttribute('href'), '/zhaoyidi-portfolio/account/');
 assert.equal((await contactPanel.locator('.contact-actions a').first().innerText()).replace(/\s+/g, ' ').trim(), '查看代表作品 →');
 assert.equal(await contactPanel.locator('.contact-actions a').first().getAttribute('href'), '/zhaoyidi-portfolio/ai/');
+assert.equal((await firstExperience.innerText()).includes('边界与口径'), false, 'AI 实习经历页的边界与口径模块应已删除');
+assert.equal((await firstExperience.innerText()).includes('限制与说明'), false, 'AI 实习经历页的限制与说明模块应已删除');
+assert.equal(await firstExperience.locator('.boundary-grid-single .boundary-card').count(), 1, '个人贡献模块应保留并占据整行');
+assert.ok((await page.locator('.experience-next-section .contact-panel').innerText()).includes('查看运营成果'));
 assert.equal(await page.locator('.experience-hero-aside').count(), 1, '经历页首屏应有一张主图');
 assert.equal(await page.locator('.experience-hero-image img').count(), 1);
 const productLink = page.locator('.experience-hero-link');
@@ -202,6 +216,10 @@ assert.equal((await page.locator('.direction-hero').innerText()).includes('查�
 assert.equal(await page.locator('.direction-hero .metric-grid').count(), 0, 'AI 方向首屏的三张指标卡应已移除');
 assert.equal(await page.locator('.direction-hero .hero-actions .btn').count(), 1);
 assert.ok((await page.locator('.direction-hero .hero-actions').innerText()).includes('下载 AI 方向简历 PDF'));
+assert.equal((await page.locator('.direction-hero h1').innerText()).trim(), '把重复流程，做成能运行、可复用、可保存的本地工具。');
+assert.deepEqual((await page.locator('.aside-points strong').allTextContents()).map((text) => text.trim()), ['能运行', '可复用', '可保存']);
+assert.equal(await page.locator('.flagship-section .section-aside').count(), 0, 'AI 方向旗舰区旁注应已删除');
+assert.equal(await page.locator('.contact-section .btn-primary').getAttribute('href'), 'https://mail.163.com/');
 await page.goto(preview + '/work/dsh-boss-autopilot/', { waitUntil: 'networkidle' });
 const dshProjectText = await page.locator('main').innerText();
 assert.equal(await page.locator('.story-quote').filter({ hasText: '口径说明' }).count(), 0, 'DSH 项目口径说明引用块应已删除');
@@ -215,6 +233,8 @@ assert.equal(dshProjectText.includes('个人贡献'), false, 'DSH 项目个人�
 assert.equal(dshProjectText.includes('团队边界与归属'), false, 'DSH 项目团队边界模块应已删除');
 assert.equal(dshProjectText.includes('复盘与下一步'), false, 'DSH 项目复盘与下一步模块应已删除');
 assert.equal(await page.locator('#review').count(), 0);
+assert.ok(dshProjectText.includes('如果对我感兴趣的话，请联系我的邮箱吧~'));
+assert.equal(await page.locator('.project-contact-panel .btn-primary').getAttribute('href'), 'https://mail.163.com/');
 await page.goto(preview + '/work/hello-kitty-wordbook/', { waitUntil: 'networkidle' });
 assert.ok((await page.locator('.project-meta').innerText()).includes('2026.09-2026.12'));
 assert.equal((await page.locator('main').innerText()).includes('2026（实习期间）'), false);
@@ -227,7 +247,7 @@ await page.waitForTimeout(700);
 assert.ok(await page.locator('.project-toc a[href="#background"]').evaluate((el) => el.classList.contains('is-active')));
 console.log('✓ 静态站项目目录跳转与滚动高亮');
 
-// 所有站内链接/资源 + 三份 PDF
+// 所有站内链接/资源 + 两份 PDF
 const visited = new Set();
 for (const route of routeList) {
   await page.goto(preview + route, { waitUntil: 'domcontentloaded' });
@@ -244,16 +264,24 @@ for (const target of visited) {
 }
 console.log(`✓ 静态站 ${visited.size} 个站内链接全部 200`);
 
+await page.goto(preview + '/resume/', { waitUntil: 'networkidle' });
+assert.equal(await page.locator('.resume-card').count(), 2, '简历页应只保留两份简历');
+assert.equal(await page.locator('#teaching').count(), 0, '初高中数学教师方向简历应已删除');
+const resumeCardTexts = await page.locator('.resume-card').allInnerTexts();
+assert.ok(resumeCardTexts[0].includes('赵一迪_AI应用开发_可随时到岗.pdf'));
+assert.ok(resumeCardTexts[1].includes('赵一迪_新媒体运营_可随时到岗.pdf'));
+assert.equal((await page.locator('main').innerText()).includes('初高中数学教师 / 教育方向'), false);
+
 const resumePageResponse = await page.request.get(preview + '/resume/');
 const resumeHtml = await resumePageResponse.text();
 const pdfHrefs = [...new Set([...resumeHtml.matchAll(/href="([^"]*resumes\/resume-[^"]+\.pdf)"/g)].map((match) => match[1]))];
-assert.deepEqual(pdfHrefs.map((href) => href.split('/').pop()).sort(), ['resume-ai.pdf', 'resume-media.pdf', 'resume-teaching.pdf']);
+assert.deepEqual(pdfHrefs.map((href) => href.split('/').pop()).sort(), ['resume-ai.pdf', 'resume-media.pdf']);
 for (const href of pdfHrefs) {
   const response = await page.request.get('http://127.0.0.1:4173' + href);
   assert.equal(response.status(), 200);
   assert.equal((await response.body()).subarray(0, 5).toString(), '%PDF-');
 }
-console.log('✓ 三份静态 PDF 下载地址互不混淆，均可返回有效 PDF');
+console.log('✓ 两份静态 PDF 下载地址互不混淆，均可返回有效 PDF');
 
 // sitemap / robots / 404 / 无后台
 const robots = await (await page.request.get(preview + '/robots.txt')).text();

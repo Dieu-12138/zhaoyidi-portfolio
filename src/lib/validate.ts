@@ -1,4 +1,5 @@
 import type { Block, GalleryItem, MediaAsset, Project, Store, VideoItem } from './types';
+import { getProjectHeroMediaKind } from './project-hero-media.ts';
 
 export interface ValidationError {
   path: string;
@@ -221,6 +222,9 @@ function validatePublishedProject(store: Store, project: Project, errors: Valida
   }
   validateBlocks(store, project.blocks, project.id, errors);
   if (project.coverMediaId) validateMediaKind(store, project.coverMediaId, ['image'], `${path}.coverMediaId`, errors);
+  if (project.heroMediaId) {
+    validateMediaKind(store, project.heroMediaId, [getProjectHeroMediaKind(project.id)], `${path}.heroMediaId`, errors);
+  }
   for (const item of project.gallery) validateGalleryItem(store, item, `${path}.gallery`, errors);
   for (const video of project.videos) validateVideo(store, video, `${path}.videos.${video.id}`, errors);
   for (const link of project.links) {
