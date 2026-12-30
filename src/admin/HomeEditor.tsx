@@ -41,9 +41,6 @@ export default function HomeEditor({ store, update }: Props) {
           <Field label="代表作品区标题">
             <TextInput value={home.featuredTitle} onChange={(event) => update((draft) => { draft.site.home.featuredTitle = event.target.value; })} />
           </Field>
-          <Field label="首页中间引语" full>
-            <TextArea rows={2} value={home.closingQuote} onChange={(event) => update((draft) => { draft.site.home.closingQuote = event.target.value; })} />
-          </Field>
           <Field label="简历旁文字链接">
             <TextInput value={home.closingLinkLabel} onChange={(event) => update((draft) => { draft.site.home.closingLinkLabel = event.target.value; })} />
           </Field>

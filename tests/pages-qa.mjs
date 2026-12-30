@@ -75,6 +75,31 @@ for (const width of widths) {
         assert.equal(await closingLink.getAttribute('href'), '/zhaoyidi-portfolio/experience/');
         assert.equal(await closingPanel.locator('.resume-quicklink').count(), 2, '首页简历区应只保留两份方向简历');
         assert.equal((await closingPanel.locator('.resume-quicklinks').innerText()).includes('初高中数学与教育'), false);
+        assert.equal((await page.locator('.home-hero .hero-intro').innerText()).trim(), '我是赵一迪，上海理工大学数据科学与大数据技术专业本科生，大四在读。做过本地 AI 插件、AR手部穴位交互和基金数据治理，也在持续做内容运营。');
+        const aboutPanel = page.locator('.about-panel');
+        assert.ok((await aboutPanel.innerText()).includes('上海理工大学数据科学与大数据技术本科生，喜欢把想法做成可运行的工具，也在尝试账号和内容运营。'));
+        assert.equal(await aboutPanel.locator('.about-quote').count(), 0, '首页关于我引语模块应已删除');
+        assert.equal((await aboutPanel.innerText()).includes('把动作、结果和边界都写清楚'), false);
+        const aboutMore = aboutPanel.locator('.about-panel-copy .text-link');
+        assert.equal((await aboutMore.innerText()).replace(/\s+/g, ' ').trim(), '更多关于我、技能和兴趣特长 →');
+        assert.equal(await aboutMore.getAttribute('href'), '/zhaoyidi-portfolio/about/');
+        const accountTeasers = await page.locator('.account-teaser').allTextContents();
+        assert.ok(accountTeasers[0].includes('数据来自37篇公开作品'));
+        assert.ok(accountTeasers[1].includes('数据来自9篇公开作品'));
+        assert.ok(accountTeasers[2].includes('数据来自10条公开作品'));
+        const cardMoreTexts = await page.locator('.project-grid-home .project-card-more').evaluateAll((items) => items.map((item) => (item.textContent || '').replace(/\s+/g, ' ').trim()));
+        assert.ok(cardMoreTexts.length > 0 && cardMoreTexts.every((text) => text === '查看该作品更多内容 →'), `代表作品卡片链接文案不对：${cardMoreTexts.join(' | ')}`);
+        assert.equal((await page.locator('.footer-intro').innerText()).trim(), 'AI 应用开发、内容运营的作品档案');
+        const footerCols = page.locator('.footer-top .footer-col');
+        const footerIndexLabels = (await footerCols.nth(0).locator('a').allTextContents()).map((text) => text.trim());
+        assert.deepEqual(footerIndexLabels, ['关于我', '实习经历', 'AI作品档案', '账号运营']);
+        assert.deepEqual(await footerCols.nth(0).locator('a').evaluateAll((links) => links.map((link) => link.getAttribute('href'))), ['/zhaoyidi-portfolio/about/', '/zhaoyidi-portfolio/experience/', '/zhaoyidi-portfolio/ai/', '/zhaoyidi-portfolio/account/']);
+        const contactColumn = footerCols.nth(1);
+        assert.equal((await contactColumn.locator('.footer-contact-label').innerText()).trim(), '邮箱：');
+        assert.deepEqual((await contactColumn.locator('a').allTextContents()).map((text) => text.trim()), ['yd_zhao0916@163.com', '简历']);
+        const contactLabelBox = await contactColumn.locator('.footer-contact-label').boundingBox();
+        const contactEmailBox = await contactColumn.locator('a').first().boundingBox();
+        assert.ok(contactLabelBox && contactEmailBox && contactEmailBox.y >= contactLabelBox.y + contactLabelBox.height - 1, '邮箱标签和邮箱地址应分成两行');
       }
     }
     checks += 1;
@@ -112,10 +137,13 @@ await page.goto(preview + '/account/', { waitUntil: 'networkidle' });
 assert.equal((await page.locator('h1').innerText()).trim(), '个人账号运营成果');
 assert.equal(await page.locator('.account-report').count(), 3);
 assert.ok(await page.locator('.account-report .metric-card').count() >= 12);
+const numericStyle = await page.locator('.account-report .metric-value').first().evaluate((el) => ({ variant: getComputedStyle(el).fontVariantNumeric, features: getComputedStyle(el).fontFeatureSettings }));
+assert.ok(numericStyle.variant.includes('lining-nums') && numericStyle.variant.includes('tabular-nums'), `数字应使用等高对齐字体：${JSON.stringify(numericStyle)}`);
 for (const accountId of ['account-xhs-edu', 'account-xhs-interest', 'account-douyin']) {
   assert.equal(await page.locator('#' + accountId).count(), 1, `缺少账号区块 ${accountId}`);
 }
 await page.goto(preview + '/about/', { waitUntil: 'networkidle' });
+assert.equal((await page.locator('.about-hero .page-lede').innerText()).trim(), '上海理工大学数据科学与大数据技术本科生，喜欢把想法做成可运行的工具，也在尝试账号和内容运营。');
 assert.equal((await page.locator('#story h2').innerText()).trim(), '做个简单的自我介绍啦~');
 assert.equal((await page.locator('#credentials h2').innerText()).trim(), '资格证书');
 assert.equal(await page.locator('#credentials .credential-card').count(), 1);
@@ -187,6 +215,9 @@ assert.equal(dshProjectText.includes('个人贡献'), false, 'DSH 项目个人�
 assert.equal(dshProjectText.includes('团队边界与归属'), false, 'DSH 项目团队边界模块应已删除');
 assert.equal(dshProjectText.includes('复盘与下一步'), false, 'DSH 项目复盘与下一步模块应已删除');
 assert.equal(await page.locator('#review').count(), 0);
+await page.goto(preview + '/work/hello-kitty-wordbook/', { waitUntil: 'networkidle' });
+assert.ok((await page.locator('.project-meta').innerText()).includes('2026.09-2026.12'));
+assert.equal((await page.locator('main').innerText()).includes('2026（实习期间）'), false);
 await page.goto(preview + '/work/mingxue-acupoint-ar/', { waitUntil: 'networkidle' });
 
 // 项目目录

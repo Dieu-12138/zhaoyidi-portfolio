@@ -4,6 +4,7 @@
  */
 import 'dotenv/config';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { chromium } from 'playwright-core';
 
 const base = (process.env.QA_BASE_URL || 'http://127.0.0.1:4321').replace(/\/+$/, '');
@@ -93,13 +94,16 @@ for (const href of links) {
 console.log(`✓ 内部链接全部 200（${links.size} 个唯一地址）`);
 
 // 三份简历公开版：下载可用、不含手机号文本
-for (const [file, keyword] of [['pdf-ai-v1.pdf', 'AI应用开发'], ['pdf-media-v1.pdf', '新媒体运营'], ['pdf-teaching-v1.pdf', '教培方向']]) {
-  const response = await page.request.get(`${base}/media/resumes/${file}`);
+const publishedStore = JSON.parse(fs.readFileSync(new URL('../data/published/current.json', import.meta.url), 'utf8'));
+const resumeFiles = publishedStore.resumes
+  .map((resume) => publishedStore.media.find((media) => media.id === resume.mediaId)?.filePath)
+  .filter(Boolean);
+assert.equal(resumeFiles.length, 3, '发布快照中应有三份可用简历 PDF');
+for (const file of resumeFiles) {
+  const response = await page.request.get(`${base}/media/${file}`);
   assert.equal(response.status(), 200);
   const buffer = await response.body();
   assert.equal(buffer.subarray(0, 5).toString(), '%PDF-');
-  // 用 headless 浏览器打开 PDF 文本不便于直接读取；原始 PDF 为已脱敏副本，另有文本级核验脚本。
-  void keyword;
 }
 await page.goto(base + '/resume/', { waitUntil: 'domcontentloaded' });
 assert.equal(await page.locator('a.resume-download').count(), 3, '三份简历均应可下载');

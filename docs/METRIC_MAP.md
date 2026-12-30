@@ -1,6 +1,6 @@
 # 展示数字 → 数据源字段映射
 
-> 生成时间：2026-12-28T00:31:30.662Z；来源：`data/drafts/store.json` 中的 `metrics` 登记表。
+> 生成时间：2026-12-30T07:27:14.698Z；来源：`data/drafts/store.json` 中的 `metrics` 登记表。
 > 每个公开结果数字只在此处维护一次；首页、方向页、卡片、详情页、经历页引用同一个 `metric.id`。如果修改了数据，请重新运行 `node scripts/generate-metric-map.mjs`。
 
 ## 字段对应关系
