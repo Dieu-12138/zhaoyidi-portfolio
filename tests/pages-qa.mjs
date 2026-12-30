@@ -244,11 +244,22 @@ assert.equal((await page.locator('.project-next-card:not(.project-next-card-next
 assert.equal((await page.locator('.project-next-card-next strong').innerText()).trim(), '桌面边缘泛光状态灯', 'Hello Kitty 的下一个项目应是桌面边缘泛光状态灯');
 assert.equal(await page.locator('.project-hero .project-link-chip').getAttribute('href'), '/zhaoyidi-portfolio/wordbook/');
 assert.ok((await page.locator('.project-hero .project-link-chip').innerText()).includes('打开 Hello Kitty 易混词库'));
+const kittyProjectText = await page.locator('main').innerText();
+assert.equal(kittyProjectText.includes('这些是交互路径事实，不是实测提效百分比。'), false, 'Hello Kitty 项目的交互路径附注应已删除');
+assert.equal(kittyProjectText.includes('0.6 秒是过渡参数，不是学习效果。'), false, 'Hello Kitty 项目的范围说明引用块应已删除');
+assert.equal(await page.locator('.story-quote').count(), 0);
 await page.goto(preview + '/wordbook/', { waitUntil: 'networkidle' });
 assert.equal((await page.title()).trim(), 'Hello Kitty 易混词库');
 assert.equal(await page.locator('#searchInput').count(), 1, '线上词库应可直接交互使用');
 assert.equal(await page.locator('#themeToggle').count(), 1);
 await page.goto(preview + '/work/mingxue-acupoint-ar/', { waitUntil: 'networkidle' });
+const arProjectText = await page.locator('main').innerText();
+assert.equal(arProjectText.includes('验证口径'), false, 'AR 项目的验证口径模块应已删除');
+assert.equal(arProjectText.includes('属于该小样本上的教学演示验证，不等同临床准确率或泛化率。'), false, 'AR 验证指标附注应已删除');
+assert.equal(arProjectText.includes('项目定位为教学演示，不作临床依据。'), false, 'AR 症状指标附注应已删除');
+assert.equal(arProjectText.includes('教学演示，非临床准确率'), false, 'AR 验证指标摘要不应再带旧附注');
+assert.ok(arProjectText.includes('合计 19/22（86.4%）在设定像素容差内。'));
+assert.ok(arProjectText.includes('并含 12 时辰×12 经络的时钟映射。'));
 
 // 项目目录
 await page.goto(preview + '/work/mingxue-acupoint-ar/', { waitUntil: 'networkidle' });

@@ -93,7 +93,8 @@ test('核心数字保持来源原值，不自行改写', () => {
   assert.equal(metric('m-teach-count').value, '20+ 份');
   assert.equal(metric('m-teach-english').value, '约 50→90');
   assert.match(metric('m-fit-r2').note, /项目 \/ 团队模型结果/);
-  assert.match(metric('m-ar-validation').note, /不等同临床准确率/);
+  assert.match(metric('m-ar-validation').note, /在设定像素容差内。$/);
+  assert.doesNotMatch(metric('m-ar-validation').note, /教学演示|临床准确率/);
   assert.match(metric('m-teach-english').note, /本人.*自述/);
 });
 
