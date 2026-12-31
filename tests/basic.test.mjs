@@ -43,9 +43,10 @@ test('所有引用都指向已登记的指标', () => {
 
 test('账号运营页面的指标与区块引用完整', () => {
   const ids = new Set(seed.metrics.map((m) => m.id));
+  const expectedMetricCounts = { 'xhs-edu': 4, 'xhs-interest': 4, douyin: 2 };
   for (const account of ACCOUNT_OPERATIONS) {
     assert.ok(ids.has(account.headlineMetricId), `${account.id} headline metric`);
-    assert.ok(account.metricIds.length >= 3, account.id);
+    assert.equal(account.metricIds.length, expectedMetricCounts[account.id], account.id);
     assert.ok(account.metricIds.every((id) => ids.has(id)), account.id);
     assert.equal(accountAnchor(account.id), `account-${account.id}`);
   }

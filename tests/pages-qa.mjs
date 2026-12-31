@@ -138,7 +138,7 @@ console.log('✓ 静态站作品筛选、?field=data 状态、刷新保留');
 await page.goto(preview + '/account/', { waitUntil: 'networkidle' });
 assert.equal((await page.locator('h1').innerText()).trim(), '个人账号运营成果');
 assert.equal(await page.locator('.account-report').count(), 3);
-assert.ok(await page.locator('.account-report .metric-card').count() >= 12);
+assert.equal(await page.locator('.account-report .metric-card').count(), 10, '三个账号详情指标卡应只剩 10 张');
 const numericStyle = await page.locator('.account-report .metric-value').first().evaluate((el) => ({ variant: getComputedStyle(el).fontVariantNumeric, features: getComputedStyle(el).fontFeatureSettings }));
 assert.ok(numericStyle.variant.includes('lining-nums') && numericStyle.variant.includes('tabular-nums'), `数字应使用等高对齐字体：${JSON.stringify(numericStyle)}`);
 for (const accountId of ['account-xhs-edu', 'account-xhs-interest', 'account-douyin']) {
@@ -147,6 +147,27 @@ for (const accountId of ['account-xhs-edu', 'account-xhs-interest', 'account-dou
 assert.equal((await page.locator('.account-report').first().innerText()).includes('口径与边界'), false, '账号运营页口径与边界模块应已删除');
 assert.equal(await page.locator('.account-report .account-insight').count(), 3, '每个账号只保留一个样本观察模块');
 assert.equal(await page.locator('.account-report .account-insight-grid').first().evaluate((el) => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length), 1, '样本观察模块应横向占满整行');
+assert.deepEqual(await page.locator('.account-report').evaluateAll((reports) => reports.map((report) => report.querySelectorAll('.account-observation-list li').length)), [2, 3, 2], '教育号与短视频号各应删掉一条样本观察');
+const accountPageText = await page.locator('main').innerText();
+for (const removed of [
+  '仅为公开主页可见样本，不是账号全量或后台曝光。',
+  '主页另显示“获赞与收藏约2万”，为包含收藏的约数，不与样本点赞混用。',
+  '是样本观察，不是全量互动率、后台指标或因果提升。',
+  '“爆文率”仅为该公开样本的浏览阈值口径，不代表账号全量、平台推荐机制或因果效果。',
+  '这里只陈述公开样本中的差异，不把它写成“调整选题后带来增长”的因果实验。',
+  '不是账号历史全量，不含私密笔记与未显示完整数据的条目。',
+  '主页约 2 万“获赞与收藏”包含收藏，是另一口径，不与样本点赞混用。',
+  '是样本内的加权口径，不是账号全量、关注转化或成交率。',
+  '是「酒酒酒」9 篇完整样本中的最高单篇浏览；单篇突出不代表整体互动质量，其他样本同样纳入账号数据。',
+  '数值按页面约数记录，不是后台精确播放，不含私密作品。',
+  '不把约数当精确个位数，也不将抖音与小红书混算互动率。',
+  '抖音公开页不展示单条获赞，因此不计算单条赞比，也不与小红书样本混算互动率。',
+]) {
+  assert.equal(accountPageText.includes(removed), false, `账号页不应再出现：${removed}`);
+}
+assert.equal(accountPageText.includes('抖音主页获赞'), false, '抖音主页获赞卡片应已删除');
+assert.equal(accountPageText.includes('抖音主页粉丝'), false, '抖音主页粉丝卡片应已删除');
+assert.equal(await page.locator('#account-douyin .account-metric-grid .metric-card').count(), 2, '短视频号应只保留播放量两张指标卡');
 assert.equal(await page.locator('.account-hero .page-lede').count(), 0, '账号页首屏引导段应已删除');
 assert.equal(await page.locator('.account-callout').count(), 0, '账号页合计口径模块应已删除');
 assert.equal(await page.locator('.account-reports-section .section-aside').count(), 0, '三个账号标题旁的口径说明应已删除');

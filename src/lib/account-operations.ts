@@ -27,7 +27,6 @@ export const ACCOUNT_OPERATIONS: AccountOperation[] = [
     observations: [
       '家教规则与实用经验类笔记在样本中获得更高赞比；高浏览的吐槽类内容不一定获得同等认同。',
       '选题不能只看流量：同样进入高浏览区间的笔记，赞比差异明显，表达方式与内容价值需要一起复盘。',
-      '这里只陈述公开样本中的差异，不把它写成“调整选题后带来增长”的因果实验。',
     ],
     boundary: '只统计公开主页里同时可读浏览与点赞的笔记，不是账号历史全量或后台曝光；赞比是点赞÷浏览，不等于收藏率、留资率或成交率。',
     images: [
@@ -69,11 +68,10 @@ export const ACCOUNT_OPERATIONS: AccountOperation[] = [
     focus: '影视剧情二创、绘画、Cosplay',
     intro: '把内容创作能力迁移到短视频场景，聚焦影视剧情二创、绘画与 Cosplay 等视觉题材，独立完成选题、剪辑和发布。',
     headlineMetricId: 'm-douyin-play',
-    metricIds: ['m-douyin-play', 'm-douyin-top', 'm-douyin-likes', 'm-douyin-fans'],
+    metricIds: ['m-douyin-play', 'm-douyin-top'],
     observations: [
       '公开作品播放呈头部集中结构：头部单条贡献主要播放，其他作品分布在较低量级。',
       '强情绪剧情切口与视觉冲击是选题、剪辑时重点验证的传播手段。',
-      '抖音公开页不展示单条获赞，因此不计算单条赞比，也不与小红书样本混算互动率。',
     ],
     boundary: '只统计公开可见作品的页面约数，不含私密作品或后台播放量；获赞与粉丝为主页当日显示值。“万”为页面约数，不补写精确到个位的播放量。',
     images: [
