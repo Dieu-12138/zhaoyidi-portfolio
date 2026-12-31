@@ -950,6 +950,7 @@ main:focus { outline: none; }
   .account-teaser { padding: 24px; }
   .account-insight-grid { grid-template-columns: minmax(0, 1fr); }
   .account-report-index { display: none; }
+  .account-report-head .experience-head-side { width: 100%; }
   .account-media-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 248px); gap: 7px; }
   .account-media-slot { border-radius: 12px; aspect-ratio: 5 / 4; }
   .account-callout { padding: 18px 20px; }

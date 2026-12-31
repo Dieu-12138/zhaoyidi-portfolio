@@ -160,6 +160,24 @@ assert.equal((await page.locator('.account-hero .page-hero-art').innerText()).tr
 assert.equal(await page.locator('.account-media-gallery a.is-filled[href]').count(), 10);
 assert.ok((await page.locator('.account-summary-section').innerText()).includes('90 万'), '账号总览指标应显示 90 万');
 assert.equal((await page.locator('.account-summary-section').innerText()).includes('81.3'), false, '账号总览不应再显示旧的 81.3 万');
+await page.setViewportSize({ width: 390, height: 844 });
+await page.goto(preview + '/account/', { waitUntil: 'networkidle' });
+const mobileGallerySize = await page.locator('.account-media-gallery').first().evaluate((el) => ({
+  galleryWidth: el.getBoundingClientRect().width,
+  slotWidth: el.querySelector('.account-media-slot')?.getBoundingClientRect().width || 0,
+  slotHeight: el.querySelector('.account-media-slot')?.getBoundingClientRect().height || 0,
+}));
+assert.ok(mobileGallerySize.galleryWidth >= 200, `手机端账号图片区宽度异常：${JSON.stringify(mobileGallerySize)}`);
+assert.ok(mobileGallerySize.slotWidth >= 45 && mobileGallerySize.slotHeight >= 35, `手机端账号图片缩略图尺寸异常：${JSON.stringify(mobileGallerySize)}`);
+for (const accountId of ['account-xhs-edu', 'account-xhs-interest', 'account-douyin']) {
+  await page.locator('#' + accountId).scrollIntoViewIfNeeded();
+  await page.waitForFunction(
+    (selector) => [...document.querySelectorAll(selector)].every((img) => img.complete && img.naturalWidth > 0),
+    `#${accountId} .account-media-gallery img`,
+    { timeout: 15000 },
+  );
+}
+await page.setViewportSize({ width: 1440, height: 1000 });
 await page.goto(preview + '/about/', { waitUntil: 'networkidle' });
 assert.equal((await page.locator('.about-hero .page-lede').innerText()).trim(), '上海理工大学数据科学与大数据技术本科生，喜欢把想法做成可运行的工具，也在尝试账号和内容运营。');
 assert.equal((await page.locator('#story h2').innerText()).trim(), '做个简单的自我介绍啦~');
